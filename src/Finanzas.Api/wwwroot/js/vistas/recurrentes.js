@@ -5,6 +5,7 @@ import { $, $$, datosFormulario, esc, hoyIso, opciones, rellenarSelect, vacio } 
 import { categoriasDe, cuentasActivas } from "../nucleo/estado.js";
 import { ETIQUETAS, fecha, importeConSigno } from "../nucleo/formato.js";
 import { avisar, protegido } from "../nucleo/notificaciones.js";
+import { icono } from "../componentes/iconos.js";
 
 /** Series cargadas, para rellenar el formulario al editar. */
 let cache = [];
@@ -35,7 +36,7 @@ function actualizarPorTipo() {
 
 const fila = (r) => `
   <div class="flex flex-wrap items-center gap-4 py-3 ${r.active ? "" : "opacity-50"}">
-    <div class="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-50 text-base font-bold text-brand-600">↻</div>
+    <div class="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">${icono("repetir", "size-5")}</div>
     <div class="min-w-0 flex-1">
       <div class="truncate font-semibold text-slate-800">${esc(r.description)}</div>
       <div class="truncate text-xs text-slate-400">
@@ -48,9 +49,9 @@ const fila = (r) => `
     </div>
     <div class="num shrink-0 font-bold ${r.type === "Ingreso" ? "text-mint-500" : "text-slate-900"}">${importeConSigno(r.type, r.amount)}</div>
     <div class="flex shrink-0">
-      <button class="icon-btn" data-toggle-rec="${r.id}" title="${r.active ? "Pausar" : "Reanudar"}">${r.active ? "⏸" : "▶"}</button>
-      <button class="icon-btn" data-edit-rec="${r.id}" title="Editar">✎</button>
-      <button class="icon-btn hover:!text-rose-600" data-del-rec="${r.id}" title="Eliminar">✕</button>
+      <button class="icon-btn" data-toggle-rec="${r.id}" title="${r.active ? "Pausar" : "Reanudar"}">${icono(r.active ? "pausa" : "reanudar", "size-4")}</button>
+      <button class="icon-btn" data-edit-rec="${r.id}" title="Editar">${icono("editar", "size-4")}</button>
+      <button class="icon-btn hover:!text-rose-600" data-del-rec="${r.id}" title="Eliminar">${icono("cerrar", "size-4")}</button>
     </div>
   </div>`;
 

@@ -43,7 +43,6 @@ export const mesCorto = (anio, mes) =>
 /** Etiquetas legibles de los valores de enumerados que devuelve la API. */
 export const ETIQUETAS = {
   tipoCuenta: { Corriente: "Corriente", Ahorro: "Ahorro", Efectivo: "Efectivo", TarjetaCredito: "Tarjeta de crédito", Inversion: "Inversión" },
-  iconoCuenta: { Corriente: "🏦", Ahorro: "🐷", Efectivo: "💶", TarjetaCredito: "💳", Inversion: "📈" },
   frecuencia: { Semanal: "Cada semana", Quincenal: "Cada 2 semanas", Mensual: "Cada mes", Trimestral: "Cada 3 meses", Anual: "Cada año" },
   coincidencia: { Contiene: "contiene", EmpiezaPor: "empieza por", Exacto: "es exactamente" },
 };

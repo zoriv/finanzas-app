@@ -18,6 +18,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - **Estilo plano tipo 2016** (Material Design / Bootstrap 3): esquinas casi rectas, tarjetas con sombra de elevación,
   botones planos en mayúsculas, pestañas con línea inferior y tipografía Roboto/Segoe. Se controla desde
   `Styles/app.css` (variables `--radius-*` y bloque «Estilo plano»).
+- **Iconos de línea en SVG** (`js/componentes/iconos.js`) en lugar de emojis y símbolos Unicode: tipos de cuenta,
+  editar, borrar, pausar, archivar, descargar, tema, tipo de movimiento y series recurrentes.
 
 ### Corregido
 - CI: la comprobación de migraciones pendientes usaba `-c Release`, que en `dotnet ef` significa `--context`.

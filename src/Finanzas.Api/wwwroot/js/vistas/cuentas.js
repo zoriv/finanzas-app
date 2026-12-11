@@ -5,6 +5,7 @@ import { estado } from "../nucleo/estado.js";
 import { dinero, ETIQUETAS, fecha } from "../nucleo/formato.js";
 import { refrescar } from "../nucleo/navegacion.js";
 import { avisar, protegido } from "../nucleo/notificaciones.js";
+import { icono, ICONO_CUENTA } from "../componentes/iconos.js";
 
 /** Las cuentas ya vienen en el estado (las recarga `refrescar`), así que esta vista no hace peticiones propias. */
 export async function cargar() {
@@ -16,10 +17,10 @@ export async function cargar() {
 const tarjeta = (a) => `
   <div class="card ${a.archived ? "opacity-60" : ""}">
     <div class="flex items-start justify-between">
-      <div class="grid size-12 place-items-center rounded-2xl bg-brand-50 text-2xl">${ETIQUETAS.iconoCuenta[a.type]}</div>
+      <div class="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600">${icono(ICONO_CUENTA[a.type], "size-6")}</div>
       <div class="flex">
-        <button class="icon-btn" data-arch-acc="${a.id}" title="${a.archived ? "Reactivar" : "Archivar"}">${a.archived ? "↺" : "⊘"}</button>
-        <button class="icon-btn hover:!text-rose-600" data-del-acc="${a.id}" title="Eliminar">✕</button>
+        <button class="icon-btn" data-arch-acc="${a.id}" title="${a.archived ? "Reactivar" : "Archivar"}">${icono(a.archived ? "restaurar" : "archivar", "size-4")}</button>
+        <button class="icon-btn hover:!text-rose-600" data-del-acc="${a.id}" title="Eliminar">${icono("cerrar", "size-4")}</button>
       </div>
     </div>
     <div class="mt-4 font-semibold text-slate-800">${esc(a.name)}</div>

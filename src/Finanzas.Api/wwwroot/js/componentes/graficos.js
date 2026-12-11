@@ -25,7 +25,7 @@ export function trazoSuave(puntos) {
 
 /**
  * Gráfico de área del patrimonio, a sangre en la tarjeta azul del resumen.
- * Marca con ★ el máximo del periodo (si no es el último punto) y con € el valor actual.
+ * Marca con una estrella el máximo del periodo (si no es el último punto) y con € el valor actual.
  * @param {Array<{year:number, month:number, value:number}>} puntos Patrimonio al cierre de cada mes.
  */
 export function graficoPatrimonio(puntos) {
@@ -54,7 +54,7 @@ export function graficoPatrimonio(puntos) {
     ${puntos.map((p, i) => `<text x="${Math.min(W - 24, Math.max(24, x(i)))}" y="${H - 10}" text-anchor="middle" font-size="13" fill="#b7caf7">${mesCorto(p.year, p.month)}</text>`).join("")}
     ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#fff" stroke="#1349d8" stroke-width="2.5"><title>${mesCorto(puntos[i].year, puntos[i].month)}: ${dinero(puntos[i].value)}</title></circle>`).join("")}
     ${iMax === pts.length - 1 ? "" : `<g transform="translate(${dentro(pts[iMax][0])},${pts[iMax][1] - 26})">
-      <circle r="16" fill="#3fd1c0"/><text text-anchor="middle" dy="5" font-size="14" fill="#fff">★</text><title>Máximo del periodo</title>
+      <circle r="16" fill="#3fd1c0"/><g transform="translate(-8 -8) scale(.667)" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></g><title>Máximo del periodo</title>
     </g>`}
     <g transform="translate(${Math.max(26, ultimo[0] - 26)},${ultimo[1] - 26})">
       <circle r="16" fill="#2f5fe3" stroke="#fff" stroke-width="2"/><text text-anchor="middle" dy="5" font-size="13" fill="#fff">€</text>

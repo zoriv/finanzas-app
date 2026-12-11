@@ -2,6 +2,7 @@
 import { esc, vacio } from "../nucleo/dom.js";
 import { dinero, ETIQUETAS, fecha, importeConSigno } from "../nucleo/formato.js";
 import { barraProgreso } from "./graficos.js";
+import { icono, ICONO_CUENTA } from "./iconos.js";
 
 /**
  * Lista de presupuestos con su barra de uso.
@@ -13,7 +14,7 @@ export function listaPresupuestos(presupuestos, conBorrar) {
   return presupuestos.map((b) => `<div>
     <div class="mb-2.5 flex items-center justify-between gap-2">
       <span class="flex items-center gap-1 text-sm font-medium text-slate-700">${esc(b.categoryName)}
-        ${conBorrar ? `<button class="icon-btn" data-del-budget="${b.budgetId}" title="Eliminar" aria-label="Eliminar presupuesto de ${esc(b.categoryName)}">✕</button>` : ""}</span>
+        ${conBorrar ? `<button class="icon-btn" data-del-budget="${b.budgetId}" title="Eliminar" aria-label="Eliminar presupuesto de ${esc(b.categoryName)}">${icono("cerrar", "size-4")}</button>` : ""}</span>
       <span class="num text-sm font-bold text-slate-900">${dinero(b.limit)}</span>
     </div>
     ${barraProgreso(b.ratio, b.status)}
@@ -39,30 +40,30 @@ function filaMovimiento(t, conAcciones) {
   // El color de la categoría con un 13 % de opacidad (sufijo hexadecimal "22") como fondo del icono.
   const fondo = esTransferencia ? "#eef3ff" : `${t.categoryColor ?? "#e2e8f0"}22`;
   const tinta = esTransferencia ? "#1349d8" : t.categoryColor ?? "#64748b";
-  const icono = esTransferencia ? "⇄" : t.type === "Ingreso" ? "↓" : "↑";
+  const simbolo = icono(esTransferencia ? "transferencia" : t.type === "Ingreso" ? "ingreso" : "gasto", "size-4");
   const detalle = [
     esTransferencia ? "Transferencia" : esc(t.categoryName ?? "Sin categoría"),
     esc(t.accountName) + (t.targetAccountName ? ` → ${esc(t.targetAccountName)}` : ""),
   ].join(" · ");
 
   return `<div class="flex items-center gap-4 py-3">
-    <div class="grid size-10 shrink-0 place-items-center rounded-2xl text-base font-bold" style="background:${esc(fondo)};color:${esc(tinta)}">${icono}</div>
+    <div class="grid size-10 shrink-0 place-items-center rounded-2xl text-base font-bold" style="background:${esc(fondo)};color:${esc(tinta)}">${simbolo}</div>
     <div class="min-w-0 flex-1">
       <div class="flex items-center gap-1.5 truncate font-semibold text-slate-800">${esc(t.description) || "<span class='text-slate-400'>Sin descripción</span>"}
-        ${t.recurringTransactionId ? `<span class="rounded-full bg-brand-50 px-1.5 text-[10px] font-semibold text-brand-600" title="Generado por una serie recurrente">↻</span>` : ""}</div>
+        ${t.recurringTransactionId ? `<span class="inline-flex items-center rounded-full bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-600" title="Generado por una serie recurrente">${icono("repetir", "size-3")}</span>` : ""}</div>
       <div class="truncate text-xs text-slate-400">${fecha(t.date)} · ${detalle}</div>
     </div>
     <div class="num shrink-0 font-bold ${color}">${importeConSigno(t.type, t.amount)}</div>
     ${conAcciones ? `<div class="flex shrink-0">
-      <button class="icon-btn" data-edit-tx="${t.id}" title="Editar" aria-label="Editar movimiento">✎</button>
-      <button class="icon-btn hover:!text-rose-600" data-del-tx="${t.id}" title="Eliminar" aria-label="Eliminar movimiento">✕</button></div>` : ""}
+      <button class="icon-btn" data-edit-tx="${t.id}" title="Editar" aria-label="Editar movimiento">${icono("editar", "size-4")}</button>
+      <button class="icon-btn hover:!text-rose-600" data-del-tx="${t.id}" title="Eliminar" aria-label="Eliminar movimiento">${icono("cerrar", "size-4")}</button></div>` : ""}
   </div>`;
 }
 
 /** Tarjeta compacta de cuenta (icono, nombre, tipo y saldo) para el resumen. */
 export const filaCuenta = (a) => `
   <div class="flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
-    <div class="grid size-10 place-items-center rounded-xl bg-white text-lg shadow-sm">${ETIQUETAS.iconoCuenta[a.type]}</div>
+    <div class="grid size-10 place-items-center rounded-xl bg-white text-brand-600 shadow-sm">${icono(ICONO_CUENTA[a.type], "size-5")}</div>
     <div class="min-w-0 flex-1"><div class="truncate font-semibold text-slate-800">${esc(a.name)}</div>
       <div class="text-xs text-slate-400">${ETIQUETAS.tipoCuenta[a.type]}</div></div>
     <div class="num font-bold ${a.balance < 0 ? "text-rose-500" : "text-slate-900"}">${dinero(a.balance, a.currency)}</div>

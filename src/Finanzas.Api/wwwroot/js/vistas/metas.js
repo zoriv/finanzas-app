@@ -4,6 +4,7 @@ import { $, datosFormulario, esc, vacio } from "../nucleo/dom.js";
 import { dinero, dineroRedondo, fecha, pct } from "../nucleo/formato.js";
 import { avisar, protegido } from "../nucleo/notificaciones.js";
 import { barraProgreso } from "../componentes/graficos.js";
+import { icono } from "../componentes/iconos.js";
 
 export async function cargar() {
   const metas = await api("/goals");
@@ -19,7 +20,7 @@ const tarjeta = (g) => `
         <div class="eyebrow">${g.completed ? "¡Conseguido!" : "En camino"}</div>
         <h3 class="mt-1 text-lg font-bold text-slate-900">${esc(g.name)}</h3>
       </div>
-      <button class="icon-btn hover:!text-rose-600" data-del-goal="${g.id}" title="Eliminar">✕</button>
+      <button class="icon-btn hover:!text-rose-600" data-del-goal="${g.id}" title="Eliminar">${icono("cerrar", "size-4")}</button>
     </div>
     <div class="mt-4 flex items-end justify-between">
       <div class="num text-2xl font-extrabold text-slate-900">${dineroRedondo(g.currentAmount)}</div>

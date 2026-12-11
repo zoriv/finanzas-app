@@ -5,6 +5,7 @@ import { estado } from "../nucleo/estado.js";
 import { refrescar } from "../nucleo/navegacion.js";
 import { avisar, protegido } from "../nucleo/notificaciones.js";
 import * as reglas from "./reglas.js";
+import { icono } from "../componentes/iconos.js";
 
 export async function cargar() {
   $("#catList").innerHTML = estado.categorias.map((c) => `
@@ -12,7 +13,7 @@ export async function cargar() {
       <span class="size-9 shrink-0 rounded-xl" style="background:${esc(c.color)}"></span>
       <div class="min-w-0 flex-1"><div class="truncate font-semibold text-slate-800">${esc(c.name)}</div>
         <div class="text-xs ${c.kind === "Ingreso" ? "text-mint-500" : "text-slate-400"}">${c.kind}</div></div>
-      <button class="icon-btn hover:!text-rose-600" data-del-cat="${c.id}" title="Eliminar">✕</button>
+      <button class="icon-btn hover:!text-rose-600" data-del-cat="${c.id}" title="Eliminar">${icono("cerrar", "size-4")}</button>
     </div>`).join("") || vacio("Sin categorías.");
   await reglas.cargar();
 }

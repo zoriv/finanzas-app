@@ -5,6 +5,7 @@ import { $, datosFormulario, esc, opciones, rellenarSelect, vacio } from "../nuc
 import { estado } from "../nucleo/estado.js";
 import { ETIQUETAS } from "../nucleo/formato.js";
 import { avisar, protegido } from "../nucleo/notificaciones.js";
+import { icono } from "../componentes/iconos.js";
 
 let temporizadorPrueba;
 
@@ -23,8 +24,8 @@ const fila = (r) => `
       <span class="inline-flex items-center gap-1 font-semibold" style="color:${esc(r.categoryColor)}">
         <span class="size-2 rounded-full" style="background:${esc(r.categoryColor)}"></span>${esc(r.categoryName)}</span>
     </div>
-    <button class="icon-btn" data-toggle-rule="${r.id}" title="${r.enabled ? "Desactivar" : "Activar"}">${r.enabled ? "⏸" : "▶"}</button>
-    <button class="icon-btn hover:!text-rose-600" data-del-rule="${r.id}" title="Eliminar">✕</button>
+    <button class="icon-btn" data-toggle-rule="${r.id}" title="${r.enabled ? "Desactivar" : "Activar"}">${icono(r.enabled ? "pausa" : "reanudar", "size-4")}</button>
+    <button class="icon-btn hover:!text-rose-600" data-del-rule="${r.id}" title="Eliminar">${icono("cerrar", "size-4")}</button>
   </div>`;
 
 export function iniciar() {
