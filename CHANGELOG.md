@@ -14,6 +14,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
   regenerarlos y desactivar. El inicio de sesión pide el código cuando hace falta.
 - Mensaje en español cuando no hay conexión con el servidor.
 
+### Cambiado
+- **Estilo plano tipo 2016** (Material Design / Bootstrap 3): esquinas casi rectas, tarjetas con sombra de elevación,
+  botones planos en mayúsculas, pestañas con línea inferior y tipografía Roboto/Segoe. Se controla desde
+  `Styles/app.css` (variables `--radius-*` y bloque «Estilo plano»).
+
 ### Corregido
 - CI: la comprobación de migraciones pendientes usaba `-c Release`, que en `dotnet ef` significa `--context`.
 
