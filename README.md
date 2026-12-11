@@ -4,15 +4,20 @@
 
 Aplicación web de finanzas personales multiusuario hecha en **C# / .NET 10**, con **MySQL/MariaDB** (gestionable con **phpMyAdmin**) e interfaz en **Tailwind CSS**.
 
-📋 **Planning y estado del proyecto:** [docs/ROADMAP.md](docs/ROADMAP.md)
+📋 **Planning:** [docs/ROADMAP.md](docs/ROADMAP.md) · 🏗️ **Arquitectura:** [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) · 🚀 **Despliegue:** [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) · 📝 **Cambios:** [CHANGELOG.md](CHANGELOG.md)
 
 ## Funcionalidades
 
 - **Cuentas de usuario**: registro, inicio de sesión con cookie segura y bloqueo tras 5 intentos fallidos. Cada usuario solo ve sus datos.
-- **Resumen**: patrimonio neto y su evolución, ingresos frente a gastos, gasto por categoría, presupuestos y últimos movimientos.
-- **Movimientos**: ingresos, gastos y transferencias, con edición, búsqueda, filtros y exportación a CSV (protegida contra inyección de fórmulas).
-- **Cuentas**: corriente, ahorro, efectivo, tarjeta de crédito e inversión, con saldo calculado al momento.
-- **Presupuestos** mensuales por categoría, con aviso al 80 % y alerta al superarlos.
+- **Resumen**: patrimonio neto y su evolución, ingresos frente a gastos, gasto de los últimos 7 días, gasto por categoría, presupuestos, próximos cargos recurrentes y últimos movimientos.
+- **Movimientos**: ingresos, gastos y transferencias, con edición, búsqueda, filtros, gráfico de gasto acumulado del mes frente al presupuesto (con proyección a fin de mes) y exportación a CSV (protegida contra inyección de fórmulas).
+- **Importar extractos bancarios (CSV)**: detecta separador, columnas y formatos de fecha e importe; vista previa editable, categorías sugeridas y detección de duplicados. Ver [docs/IMPORTAR_CSV.md](docs/IMPORTAR_CSV.md).
+- **Movimientos recurrentes**: nómina, alquiler, suscripciones… semanales, quincenales, mensuales, trimestrales o anuales. Se generan solos en segundo plano.
+- **Reglas de categorización**: «si la descripción contiene *mercadona* → Supermercado». Se aplican al crear e importar, y a petición sobre los movimientos sin categoría.
+- **Informe anual**: totales, comparación con el año anterior, mejor y peor mes, mayores gastos y mapa de calor categoría × mes, descargable en CSV.
+- **Ajustes y RGPD**: cambio de contraseña, exportación de todos los datos en JSON y borrado de la cuenta.
+- **Cuentas**: corriente, ahorro, efectivo, tarjeta de crédito e inversión, con saldo calculado al momento y fecha de último uso.
+- **Presupuestos** mensuales por categoría, con aviso al 80 %, alerta al superarlos y resumen de «todas las categorías».
 - **Metas de ahorro**, con cálculo de cuánto ahorrar al mes para llegar a tiempo.
 - **Categorías** con color. Al registrarse se crean 9 por defecto y, si se quiere, 6 meses de datos de ejemplo.
 
@@ -20,17 +25,19 @@ Aplicación web de finanzas personales multiusuario hecha en **C# / .NET 10**, c
 
 ```
 ├─ src/
-│  ├─ Finanzas.Domain/           Entidades y lógica financiera pura (sin dependencias)
-│  ├─ Finanzas.Infrastructure/   EF Core + MySQL (Pomelo), Identity, migraciones, datos de ejemplo
+│  ├─ Finanzas.Domain/           Lógica pura sin dependencias: Entities, Enums, Models, Services, Import, Reports
+│  ├─ Finanzas.Infrastructure/   EF Core + MySQL: Persistence (contexto y configuraciones), Services, Seeding
 │  │  └─ Migrations/
 │  └─ Finanzas.Api/              Minimal APIs + interfaz web
-│     ├─ Endpoints/              Un archivo por área (cuentas, movimientos…)
-│     ├─ Infrastructure/         Usuario actual, cabeceras de seguridad
+│     ├─ Contracts/              DTO de entrada y salida, un archivo por área
+│     ├─ Endpoints/              Un archivo por área (cuentas, movimientos, recurrentes, reglas, importación…)
+│     ├─ BackgroundServices/     Generación periódica de movimientos recurrentes
+│     ├─ Infrastructure/         Usuario actual, cabeceras de seguridad, errores en español
 │     ├─ Styles/app.css          Entrada de Tailwind → wwwroot/css/app.css
-│     └─ wwwroot/                HTML + JS de la interfaz
-├─ tests/Finanzas.Tests/         Tests unitarios y de integración (xUnit, MySQL real)
+│     └─ wwwroot/js/             Módulos ES: nucleo/, componentes/, vistas/ (una por pestaña)
+├─ tests/Finanzas.Tests/         Dominio/ (unitarios) y Api/ (integración con MySQL real)
 ├─ database/finanzas.sql         Script SQL idempotente generado desde las migraciones
-├─ docs/ROADMAP.md               Planning por fases y checklist de producción
+├─ docs/                        Planning, arquitectura, despliegue e importación CSV
 ├─ Dockerfile                    Imagen multi-etapa, usuario sin root
 ├─ docker-compose.yml            App + MariaDB + phpMyAdmin (opcional)
 └─ .github/                      CI (GitHub Actions) y Dependabot

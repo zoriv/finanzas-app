@@ -5,6 +5,15 @@ using static Finanzas.Api.Endpoints.EndpointHelpers;
 
 namespace Finanzas.Api.Endpoints;
 
+/// <summary>Metas de ahorro: <c>/api/goals</c>.</summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><c>GET /</c>: metas con progreso y ahorro mensual necesario para cumplir la fecha límite.</item>
+/// <item><c>POST /</c>: crea una meta.</item>
+/// <item><c>POST /{id}/contribute</c>: aporta (importe positivo) o retira (negativo); el saldo nunca baja de 0.</item>
+/// <item><c>DELETE /{id}</c>: borra una meta.</item>
+/// </list>
+/// </remarks>
 public static class GoalEndpoints
 {
     public static RouteGroupBuilder MapGoals(this RouteGroupBuilder api)

@@ -35,25 +35,25 @@ Leyenda: ✅ hecho · 🔜 siguiente · ⬜ pendiente
 | 2.5 | ⬜ Paginación real en movimientos (cursor) | Hoy hay un límite de 500 por petición. |
 | 2.6 | ⬜ Tests end-to-end de la interfaz con Playwright | Cubrir login, alta de movimiento y presupuestos. |
 | 2.7 | ⬜ Validación con FluentValidation y mensajes por campo | Mejora los errores en los formularios. |
-| 2.8 | ⬜ Documentación OpenAPI (`/openapi/v1.json`) + Scalar | Para integraciones y para el equipo. |
+| 2.8 | ✅ Documentación OpenAPI (`/openapi/v1.json`) + Scalar | Para integraciones y para el equipo. |
 
-## Fase 3 — Funcionalidad (v1.2)
+## Fase 3 — Funcionalidad (v1.2) 🚧
 
 | # | Tarea |
 |---|---|
-| 3.1 | ⬜ Importar extractos bancarios (CSV / OFX / Norma 43) con detección de duplicados |
-| 3.2 | ⬜ Movimientos recurrentes (alquiler, nómina, suscripciones) generados automáticamente |
-| 3.3 | ⬜ Reglas de categorización automática por descripción |
+| 3.1 | ✅ Importar extractos bancarios en CSV (OFX / Norma 43 pendientes) con detección de duplicados |
+| 3.2 | ✅ Movimientos recurrentes (alquiler, nómina, suscripciones) generados automáticamente |
+| 3.3 | ✅ Reglas de categorización automática por descripción |
 | 3.4 | ⬜ Varias monedas con tipos de cambio diarios |
 | 3.5 | ⬜ Adjuntar tickets y facturas a los movimientos (almacenamiento S3 / Azure Blob) |
-| 3.6 | ⬜ Informes anuales y exportación a PDF / Excel |
+| 3.6 | ✅ Informe anual con exportación CSV (PDF pendiente) |
 | 3.7 | ⬜ Modo oscuro e interfaz instalable (PWA) |
 
 ## Fase 4 — Escala y cumplimiento (v2.0)
 
 | # | Tarea |
 |---|---|
-| 4.1 | ⬜ RGPD: exportar todos mis datos y borrar mi cuenta |
+| 4.1 | ✅ RGPD: exportar todos mis datos y borrar mi cuenta |
 | 4.2 | ⬜ Cuentas compartidas (pareja o familia) con permisos |
 | 4.3 | ⬜ Caché de agregados del panel y réplicas de lectura de MySQL |
 | 4.4 | ⬜ Auditoría de cambios (quién modificó qué y cuándo) |

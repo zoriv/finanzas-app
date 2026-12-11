@@ -5,6 +5,15 @@ using static Finanzas.Api.Endpoints.EndpointHelpers;
 
 namespace Finanzas.Api.Endpoints;
 
+/// <summary>Cuentas del usuario: <c>/api/accounts</c>.</summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><c>GET /</c>: cuentas con su saldo actual y la fecha de último uso.</item>
+/// <item><c>POST /</c>: crea una cuenta (nombre obligatorio, moneda ISO de 3 letras, EUR por defecto).</item>
+/// <item><c>PUT /{id}</c>: edita o archiva/reactiva una cuenta.</item>
+/// <item><c>DELETE /{id}</c>: borra la cuenta y, en cascada, todos sus movimientos.</item>
+/// </list>
+/// </remarks>
 public static class AccountEndpoints
 {
     public static RouteGroupBuilder MapAccounts(this RouteGroupBuilder api)

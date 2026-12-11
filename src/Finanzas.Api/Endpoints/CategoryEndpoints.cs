@@ -6,6 +6,14 @@ using static Finanzas.Api.Endpoints.EndpointHelpers;
 
 namespace Finanzas.Api.Endpoints;
 
+/// <summary>Categorías de ingreso y gasto: <c>/api/categories</c>.</summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><c>GET /</c>: categorías ordenadas por tipo y nombre.</item>
+/// <item><c>POST /</c>: crea una categoría (nombre único por tipo, color <c>#RRGGBB</c>).</item>
+/// <item><c>DELETE /{id}</c>: borra la categoría; sus movimientos quedan sin categoría y se borran sus presupuestos y reglas.</item>
+/// </list>
+/// </remarks>
 public static partial class CategoryEndpoints
 {
     [GeneratedRegex("^#[0-9a-fA-F]{6}$")]

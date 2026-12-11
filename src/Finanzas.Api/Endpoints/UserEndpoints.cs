@@ -5,8 +5,7 @@ using static Finanzas.Api.Endpoints.EndpointHelpers;
 
 namespace Finanzas.Api.Endpoints;
 
-public record OnboardingInput(bool DemoData);
-
+/// <summary>Sesión y alta inicial del usuario.</summary>
 public static class UserEndpoints
 {
     /// <summary>Endpoints de sesión que complementan a los de Identity (/api/auth/register, /login…).</summary>

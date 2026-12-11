@@ -548,5 +548,219 @@ DELIMITER ;
 CALL MigrationsScript();
 DROP PROCEDURE MigrationsScript;
 
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261211164025_RecurrentesYReglas') THEN
+
+    ALTER TABLE `transactions` ADD `RecurringTransactionId` int NULL;
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261211164025_RecurrentesYReglas') THEN
+
+    CREATE TABLE `category_rules` (
+        `Id` int NOT NULL AUTO_INCREMENT,
+        `UserId` varchar(255) CHARACTER SET utf8mb4 NOT NULL,
+        `Pattern` varchar(100) CHARACTER SET utf8mb4 NOT NULL,
+        `MatchType` varchar(20) CHARACTER SET utf8mb4 NOT NULL,
+        `CategoryId` int NOT NULL,
+        `Priority` int NOT NULL,
+        `Enabled` tinyint(1) NOT NULL,
+        CONSTRAINT `PK_category_rules` PRIMARY KEY (`Id`),
+        CONSTRAINT `FK_category_rules_AspNetUsers_UserId` FOREIGN KEY (`UserId`) REFERENCES `AspNetUsers` (`Id`) ON DELETE CASCADE,
+        CONSTRAINT `FK_category_rules_categories_CategoryId` FOREIGN KEY (`CategoryId`) REFERENCES `categories` (`Id`) ON DELETE CASCADE
+    ) CHARACTER SET=utf8mb4;
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261211164025_RecurrentesYReglas') THEN
+
+    CREATE TABLE `recurring_transactions` (
+        `Id` int NOT NULL AUTO_INCREMENT,
+        `UserId` varchar(255) CHARACTER SET utf8mb4 NOT NULL,
+        `AccountId` int NOT NULL,
+        `TargetAccountId` int NULL,
+        `CategoryId` int NULL,
+        `Type` varchar(20) CHARACTER SET utf8mb4 NOT NULL,
+        `Amount` decimal(18,2) NOT NULL,
+        `Description` varchar(200) CHARACTER SET utf8mb4 NOT NULL,
+        `Frequency` varchar(20) CHARACTER SET utf8mb4 NOT NULL,
+        `StartDate` date NOT NULL,
+        `EndDate` date NULL,
+        `NextDate` date NOT NULL,
+        `Active` tinyint(1) NOT NULL,
+        `LastGeneratedAt` datetime(6) NULL,
+        CONSTRAINT `PK_recurring_transactions` PRIMARY KEY (`Id`),
+        CONSTRAINT `FK_recurring_transactions_AspNetUsers_UserId` FOREIGN KEY (`UserId`) REFERENCES `AspNetUsers` (`Id`) ON DELETE CASCADE,
+        CONSTRAINT `FK_recurring_transactions_accounts_AccountId` FOREIGN KEY (`AccountId`) REFERENCES `accounts` (`Id`) ON DELETE CASCADE,
+        CONSTRAINT `FK_recurring_transactions_accounts_TargetAccountId` FOREIGN KEY (`TargetAccountId`) REFERENCES `accounts` (`Id`) ON DELETE CASCADE,
+        CONSTRAINT `FK_recurring_transactions_categories_CategoryId` FOREIGN KEY (`CategoryId`) REFERENCES `categories` (`Id`) ON DELETE SET NULL
+    ) CHARACTER SET=utf8mb4;
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261211164025_RecurrentesYReglas') THEN
+
+    CREATE INDEX `IX_transactions_RecurringTransactionId` ON `transactions` (`RecurringTransactionId`);
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261211164025_RecurrentesYReglas') THEN
+
+    CREATE INDEX `IX_category_rules_CategoryId` ON `category_rules` (`CategoryId`);
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261211164025_RecurrentesYReglas') THEN
+
+    CREATE INDEX `IX_category_rules_UserId` ON `category_rules` (`UserId`);
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261211164025_RecurrentesYReglas') THEN
+
+    CREATE INDEX `IX_recurring_transactions_AccountId` ON `recurring_transactions` (`AccountId`);
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261211164025_RecurrentesYReglas') THEN
+
+    CREATE INDEX `IX_recurring_transactions_Active_NextDate` ON `recurring_transactions` (`Active`, `NextDate`);
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261211164025_RecurrentesYReglas') THEN
+
+    CREATE INDEX `IX_recurring_transactions_CategoryId` ON `recurring_transactions` (`CategoryId`);
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261211164025_RecurrentesYReglas') THEN
+
+    CREATE INDEX `IX_recurring_transactions_TargetAccountId` ON `recurring_transactions` (`TargetAccountId`);
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261211164025_RecurrentesYReglas') THEN
+
+    CREATE INDEX `IX_recurring_transactions_UserId` ON `recurring_transactions` (`UserId`);
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261211164025_RecurrentesYReglas') THEN
+
+    ALTER TABLE `transactions` ADD CONSTRAINT `FK_transactions_recurring_transactions_RecurringTransactionId` FOREIGN KEY (`RecurringTransactionId`) REFERENCES `recurring_transactions` (`Id`) ON DELETE SET NULL;
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261211164025_RecurrentesYReglas') THEN
+
+    INSERT INTO `__EFMigrationsHistory` (`MigrationId`, `ProductVersion`)
+    VALUES ('20261211164025_RecurrentesYReglas', '9.0.23');
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
 COMMIT;
 

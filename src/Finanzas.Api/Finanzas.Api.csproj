@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
     <ProjectReference Include="..\Finanzas.Domain\Finanzas.Domain.csproj" />
@@ -6,6 +6,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -25,14 +26,16 @@
     Compila Tailwind antes de cada build cuando cambian los estilos, el HTML o el JS.
     Requiere Node.js. En Docker el CSS se compila en una etapa aparte y se pasa -p:SkipTailwind=true.
   -->
+  <ItemGroup>
+    <!-- Archivos donde Tailwind busca clases: si cambian, se recompila el CSS. -->
+    <TailwindSources Include="wwwroot\js\**\*.js" />
+  </ItemGroup>
+
   <Target Name="TailwindInstall" Condition="'$(SkipTailwind)' != 'true' And !Exists('$(RepoRoot)node_modules\.bin')">
     <Exec Command="npm ci" WorkingDirectory="$(RepoRoot)" />
   </Target>
 
-  <Target Name="TailwindBuild" BeforeTargets="BeforeBuild" DependsOnTargets="TailwindInstall"
-          Condition="'$(SkipTailwind)' != 'true'"
-          Inputs="Styles\app.css;@(None->WithMetadataValue('Extension','.html'));wwwroot\app.js;wwwroot\index.html"
-          Outputs="$(TailwindOutput)">
+  <Target Name="TailwindBuild" BeforeTargets="BeforeBuild" DependsOnTargets="TailwindInstall" Condition="'$(SkipTailwind)' != 'true'" Inputs="Styles\app.css;wwwroot\index.html;@(TailwindSources)" Outputs="$(TailwindOutput)">
     <Exec Command="npm run build:css" WorkingDirectory="$(RepoRoot)" />
     <ItemGroup>
       <Content Include="$(TailwindOutput)" Condition="!Exists('$(TailwindOutput)')" />

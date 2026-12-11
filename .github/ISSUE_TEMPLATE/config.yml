@@ -1,0 +1,6 @@
+# Desactiva los issues en blanco para que todos usen una plantilla.
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerabilidad de seguridad
+    url: https://github.com/zoriv/finanzas-app/security/advisories/new
+    about: Informa en privado de problemas de seguridad (ver SECURITY.md).

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Finanzas.Domain;
 using Finanzas.Infrastructure;
+using Finanzas.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using static Finanzas.Api.Endpoints.EndpointHelpers;
 
@@ -27,8 +28,13 @@ public static class TransactionEndpoints
             return Results.File(bytes, "text/csv; charset=utf-8", "movimientos.csv");
         });
 
-        g.MapPost("/", async (TransactionInput input, FinanzasDbContext db) =>
+        g.MapPost("/", async (TransactionInput input, FinanzasDbContext db, CategorizationService categorization) =>
         {
+            // Sin categoría explícita, se intenta asignar con las reglas del usuario. Solo al crear:
+            // al editar, dejar la categoría vacía es una decisión del usuario y se respeta.
+            if (input.CategoryId is null && input.Type != TransactionType.Transferencia)
+                input = input with { CategoryId = await categorization.SuggestAsync(input.Description, input.Type) };
+
             var t = new Transaction();
             if (await Apply(t, input, db) is { } error) return error;
             db.Transactions.Add(t);
@@ -77,7 +83,7 @@ public static class TransactionEndpoints
         return (await query.OrderByDescending(t => t.Date).ThenByDescending(t => t.Id).Take(limit).ToListAsync())
             .Select(t => new TransactionView(t.Id, t.Date, t.Type, t.Amount, t.Description,
                 t.AccountId, t.Account!.Name, t.TargetAccountId, t.TargetAccount?.Name,
-                t.CategoryId, t.Category?.Name, t.Category?.Color))
+                t.CategoryId, t.Category?.Name, t.Category?.Color, t.RecurringTransactionId))
             .ToList();
     }
 

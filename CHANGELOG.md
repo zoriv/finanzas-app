@@ -1,0 +1,47 @@
+# Registro de cambios
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
+
+## [1.2.0] — 2026-12-11
+
+### Añadido
+- **Movimientos recurrentes** (`/api/recurring`): series semanales, quincenales, mensuales, trimestrales o anuales,
+  con fecha de fin opcional, pausa y reanudación. Una tarea en segundo plano genera los movimientos vencidos cada hora;
+  al crear una serie con fecha pasada se generan al momento los atrasados.
+- **Reglas de categorización** (`/api/rules`): «contiene», «empieza por» o «es exactamente», con prioridad.
+  Se aplican al crear movimientos sin categoría, al importar y bajo demanda (`POST /api/rules/apply`), con prueba en vivo.
+- **Importación de extractos CSV** (`/api/import/preview` y `/confirm`): detección de separador, columnas,
+  formatos de fecha e importe españoles e internacionales, vista previa editable y detección de duplicados.
+- **Informe anual** (`/api/reports/annual` y `annual.csv`): totales, comparación con el año anterior, mejor y peor mes,
+  10 mayores gastos y mapa de calor de gasto por categoría y mes.
+- **Gasto diario**: gráfico de los últimos 7 días en el resumen y gasto acumulado del mes frente al presupuesto
+  total, con proyección a fin de mes (`/api/spending/monthly`).
+- **Fecha de último uso** de cada cuenta y tarjeta resumen «Todas las categorías» en presupuestos.
+- **Próximos 30 días** de cargos y abonos recurrentes en el resumen.
+- **RGPD**: exportación de todos los datos en JSON (`/api/privacy/export`) y borrado de la cuenta con contraseña.
+- **Ajustes**: cambio de contraseña.
+- **OpenAPI** en `/openapi/v1.json` (solo en desarrollo por defecto; `OpenApi__Enabled=true` para activarlo).
+- Datos de ejemplo con 5 series recurrentes y 20 reglas.
+
+### Cambiado
+- Los mensajes de error de la API (ProblemDetails) tienen títulos en español.
+- La interfaz pasa de un único `app.js` a módulos ES (`wwwroot/js/nucleo`, `componentes`, `vistas`).
+- El dominio se organiza en `Entities`, `Enums`, `Models`, `Services`, `Import` y `Reports`; la infraestructura en
+  `Persistence` (con una configuración de EF por entidad), `Services` y `Seeding`; los DTO en `Api/Contracts`.
+- Los tests se separan en `Dominio/` (unitarios) y `Api/` (integración): de 44 a 137.
+
+### Base de datos
+- Migración `RecurrentesYReglas`: tablas `recurring_transactions` y `category_rules`, y columna
+  `transactions.RecurringTransactionId` (FK con `ON DELETE SET NULL`). No modifica datos existentes.
+
+## [1.1.0] — 2026-12-11
+
+### Añadido
+- Preparación para producción (fase 1 del planning): usuarios con ASP.NET Core Identity y aislamiento de datos por
+  usuario, migraciones de EF Core, health checks, cabeceras de seguridad y CSP, limitación de peticiones, Docker,
+  docker-compose, CI en GitHub Actions y Dependabot.
+
+## [1.0.0] — 2026-12-11
+
+### Añadido
+- Primera versión: cuentas, movimientos, presupuestos, metas y categorías con MySQL/MariaDB e interfaz en Tailwind.

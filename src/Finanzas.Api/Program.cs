@@ -1,6 +1,7 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using Finanzas.Api.BackgroundServices;
 using Finanzas.Api.Endpoints;
 using Finanzas.Api.Infrastructure;
 using Finanzas.Infrastructure;
@@ -23,6 +24,20 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddDbContext<FinanzasDbContext>(o =>
     o.UseMySql(connectionString, serverVersion, my => my.EnableRetryOnFailure(maxRetryCount: 5)));
+builder.Services.AddFinanzasServices();
+
+// Generación periódica de movimientos recurrentes (desactivable, p. ej. en tests).
+if (config.GetValue("Recurring:WorkerEnabled", true))
+    builder.Services.AddHostedService<RecurringTransactionWorker>();
+
+// Documento OpenAPI de la API (/openapi/v1.json). Por defecto solo en desarrollo, para no exponer la superficie de la API.
+var openApiEnabled = config.GetValue("OpenApi:Enabled", builder.Environment.IsDevelopment());
+builder.Services.AddOpenApi(o => o.AddDocumentTransformer((doc, _, _) =>
+{
+    doc.Info.Title = "Finanzas API";
+    doc.Info.Description = "API de finanzas personales. Todas las rutas /api/* (salvo /api/auth/*) requieren sesión iniciada.";
+    return Task.CompletedTask;
+}));
 
 // ---------- Identidad y sesión ----------
 builder.Services.AddAuthorization();
@@ -79,7 +94,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 
 // ---------- Varios ----------
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
-builder.Services.AddProblemDetails();
+builder.Services.AddSpanishProblemDetails(); // errores con títulos en español
 builder.Services.AddHealthChecks().AddDbContextCheck<FinanzasDbContext>("mysql", tags: ["ready"]);
 
 var app = builder.Build();
@@ -117,7 +132,15 @@ api.MapDashboard()
    .MapCategories()
    .MapTransactions()
    .MapBudgets()
-   .MapGoals();
+   .MapGoals()
+   .MapRecurring()
+   .MapRules()
+   .MapImport()
+   .MapReports()
+   .MapPrivacy();
+
+if (openApiEnabled)
+    app.MapOpenApi(); // GET /openapi/v1.json
 
 app.Run();
 

@@ -5,6 +5,15 @@ using static Finanzas.Api.Endpoints.EndpointHelpers;
 
 namespace Finanzas.Api.Endpoints;
 
+/// <summary>Presupuestos mensuales por categoría: <c>/api/budgets</c>.</summary>
+/// <remarks>
+/// <list type="bullet">
+/// <item><c>GET /?year&amp;month</c>: uso de cada presupuesto del mes (gastado, restante, estado).</item>
+/// <item><c>POST /</c>: crea o actualiza (upsert) el límite de una categoría de gasto en un mes.</item>
+/// <item><c>POST /copy-previous</c>: copia al mes indicado los presupuestos del mes anterior que aún no existan.</item>
+/// <item><c>DELETE /{id}</c>: borra un presupuesto.</item>
+/// </list>
+/// </remarks>
 public static class BudgetEndpoints
 {
     public static RouteGroupBuilder MapBudgets(this RouteGroupBuilder api)
