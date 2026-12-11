@@ -22,7 +22,7 @@ COPY --from=css /src/src/Finanzas.Api/wwwroot/css src/Finanzas.Api/wwwroot/css
 RUN dotnet publish src/Finanzas.Api/Finanzas.Api.csproj -c Release -o /app --no-restore -p:SkipTailwind=true
 
 # ---------- 3. Imagen final (solo runtime, usuario sin privilegios) ----------
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
 ENV ASPNETCORE_ENVIRONMENT=Production \
     ASPNETCORE_HTTP_PORTS=8080 \
