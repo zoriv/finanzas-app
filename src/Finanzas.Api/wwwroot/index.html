@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finanzas</title>
+  <!-- Tailwind CSS v4 (compilador en el navegador; para producción usar la CLI de Tailwind) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-brand-50: #eef3ff;
+      --color-brand-100: #dbe5ff;
+      --color-brand-200: #b7caf7;
+      --color-brand-300: #8eaaf0;
+      --color-brand-400: #5b83ea;
+      --color-brand-500: #2f5fe3;
+      --color-brand-600: #1349d8;
+      --color-brand-700: #0d3bb5;
+      --color-brand-800: #0b318f;
+      --color-brand-900: #0a2668;
+      --color-mint-300: #7fe3d6;
+      --color-mint-400: #3fd1c0;
+      --color-mint-500: #19b8a6;
+      --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+    }
+    @layer components {
+      .card { @apply rounded-3xl bg-white p-6 shadow-xl shadow-brand-900/20; }
+      .card-title { @apply text-lg font-bold text-slate-900; }
+      .label { @apply text-xs font-medium text-slate-400; }
+      .eyebrow { @apply text-[11px] font-semibold uppercase tracking-wider text-slate-400; }
+      .field { @apply rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100; }
+      .btn-primary { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition bg-brand-600 text-white shadow-lg shadow-brand-600/30 hover:bg-brand-700; }
+      .btn-soft { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition bg-brand-50 text-brand-700 hover:bg-brand-100; }
+      .icon-btn { @apply rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700; }
+      .tab { @apply rounded-full px-4 py-2 text-sm font-semibold text-brand-100 transition hover:bg-white/10 hover:text-white; }
+      .tab.active { @apply bg-white text-brand-700 shadow-md; }
+      .view { @apply hidden; }
+      .view.active { @apply block; }
+      .track { @apply relative h-1.5 rounded-full bg-slate-200; }
+      .num { @apply tabular-nums; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-brand-600 font-sans text-slate-800 antialiased">
+  <!-- Franja superior clara, como en el diseño -->
+  <div class="absolute inset-x-0 top-0 -z-0 h-40 bg-gradient-to-b from-brand-700 to-brand-600"></div>
+
+  <header class="relative mx-auto flex max-w-7xl flex-wrap items-center gap-6 px-6 pt-8">
+    <div class="flex items-center gap-3">
+      <svg class="size-9 text-mint-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/>
+      </svg>
+      <div>
+        <div class="text-xl font-extrabold leading-tight text-white">Finanzas</div>
+        <div class="text-xs text-brand-200">Tu dinero, claro y bajo control</div>
+      </div>
+    </div>
+
+    <nav id="tabs" class="flex flex-wrap gap-1 rounded-full bg-brand-800/40 p-1 backdrop-blur">
+      <button data-view="dashboard" class="tab active">Resumen</button>
+      <button data-view="transactions" class="tab">Movimientos</button>
+      <button data-view="accounts" class="tab">Cuentas</button>
+      <button data-view="budgets" class="tab">Presupuestos</button>
+      <button data-view="goals" class="tab">Metas</button>
+      <button data-view="categories" class="tab">Categorías</button>
+    </nav>
+
+    <div class="ml-auto flex items-center gap-2 rounded-full bg-white/10 p-1 text-white">
+      <button id="prevMonth" class="grid size-8 place-items-center rounded-full hover:bg-white/15" aria-label="Mes anterior">‹</button>
+      <span id="monthLabel" class="min-w-36 text-center text-sm font-semibold"></span>
+      <button id="nextMonth" class="grid size-8 place-items-center rounded-full hover:bg-white/15" aria-label="Mes siguiente">›</button>
+    </div>
+  </header>
+
+  <main class="relative mx-auto max-w-7xl px-6 py-8">
+
+    <!-- ================= RESUMEN ================= -->
+    <section id="view-dashboard" class="view active">
+      <div class="grid gap-6 lg:grid-cols-3">
+        <!-- Columna hero -->
+        <div class="flex flex-col justify-between gap-6 text-white lg:pr-6">
+          <div>
+            <h1 class="text-4xl font-extrabold leading-tight">Resumen e<br>informe financiero</h1>
+            <p class="mt-3 max-w-sm text-brand-100">Ingresos, gastos, presupuestos y metas del mes seleccionado, todo en un vistazo.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-white/10 p-4 backdrop-blur">
+              <div class="text-xs text-brand-200">Ingresos</div>
+              <div id="kIncome" class="num mt-1 text-xl font-bold"></div>
+            </div>
+            <div class="rounded-2xl bg-white/10 p-4 backdrop-blur">
+              <div class="text-xs text-brand-200">Gastos</div>
+              <div id="kExpenses" class="num mt-1 text-xl font-bold"></div>
+            </div>
+            <div class="col-span-2 rounded-2xl bg-white/10 p-4 backdrop-blur">
+              <div class="flex items-baseline justify-between">
+                <div class="text-xs text-brand-200">Ahorro del mes</div>
+                <div id="kRate" class="text-xs font-semibold text-mint-300"></div>
+              </div>
+              <div id="kNet" class="num mt-1 text-2xl font-bold"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta patrimonio (tipo "Wealth Projection") -->
+        <div class="card flex flex-col overflow-hidden p-0 lg:col-span-2">
+          <div class="p-6 pb-0">
+            <div class="flex items-center justify-between">
+              <h2 class="card-title">Evolución del patrimonio</h2>
+              <span class="rounded-full bg-mint-400/15 px-3 py-1 text-xs font-semibold text-mint-500">6 meses</span>
+            </div>
+            <div class="mt-5 flex flex-wrap gap-10">
+              <div><div class="label">Patrimonio neto</div><div id="kNetWorth" class="num text-3xl font-extrabold text-slate-900"></div></div>
+              <div><div class="label">Variación en el periodo</div><div id="kNetWorthDelta" class="num text-3xl font-extrabold"></div></div>
+            </div>
+          </div>
+          <div id="netWorthChart" class="mt-auto pt-4"></div>
+        </div>
+      </div>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-3">
+        <!-- Donut (tipo "Investment Profile") -->
+        <div class="card">
+          <h2 class="card-title text-center">Gastos por categoría</h2>
+          <p class="mt-1 text-center text-xs text-slate-400">Reparto del gasto del mes</p>
+          <div id="catDonut" class="mt-4"></div>
+        </div>
+
+        <!-- Presupuestos (tipo "Recommendation" con sliders) -->
+        <div class="card">
+          <div class="flex items-center justify-between">
+            <h2 class="card-title">Presupuestos</h2>
+            <button class="text-xs font-semibold text-brand-600 hover:underline" data-goto="budgets">Gestionar</button>
+          </div>
+          <div id="dashBudgets" class="mt-5 space-y-5"></div>
+        </div>
+
+        <!-- Ingresos vs gastos -->
+        <div class="card">
+          <h2 class="card-title">Ingresos vs gastos</h2>
+          <div id="trendChart" class="mt-4"></div>
+        </div>
+      </div>
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-3">
+        <div class="card">
+          <div class="flex items-center justify-between">
+            <h2 class="card-title">Cuentas</h2>
+            <button class="text-xs font-semibold text-brand-600 hover:underline" data-goto="accounts">Ver todas</button>
+          </div>
+          <div id="dashAccounts" class="mt-4 space-y-2"></div>
+        </div>
+        <div class="card lg:col-span-2">
+          <div class="flex items-center justify-between">
+            <h2 class="card-title">Últimos movimientos</h2>
+            <button class="text-xs font-semibold text-brand-600 hover:underline" data-goto="transactions">Ver todos</button>
+          </div>
+          <div id="dashRecent" class="mt-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MOVIMIENTOS ================= -->
+    <section id="view-transactions" class="view space-y-6">
+      <div class="card">
+        <h2 id="txFormTitle" class="card-title">Nuevo movimiento</h2>
+        <form id="txForm" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <input type="hidden" name="id">
+          <div class="flex rounded-xl bg-slate-100 p-1 lg:col-span-4 sm:col-span-2" id="txTypeSwitch">
+            <input type="hidden" name="type" value="Gasto">
+            <button type="button" data-type="Gasto" class="flex-1 rounded-lg py-2 text-sm font-semibold">Gasto</button>
+            <button type="button" data-type="Ingreso" class="flex-1 rounded-lg py-2 text-sm font-semibold">Ingreso</button>
+            <button type="button" data-type="Transferencia" class="flex-1 rounded-lg py-2 text-sm font-semibold">Transferencia</button>
+          </div>
+          <input name="amount" type="number" step="0.01" min="0.01" placeholder="Importe (€)" required class="field">
+          <input name="date" type="date" required class="field">
+          <select name="accountId" required class="field"></select>
+          <select name="targetAccountId" class="field only-transfer"></select>
+          <select name="categoryId" class="field no-transfer"></select>
+          <input name="description" placeholder="Descripción" maxlength="200" class="field sm:col-span-2 lg:col-span-3">
+          <div class="flex gap-2 sm:col-span-2 lg:col-span-4">
+            <button type="submit" class="btn-primary flex-1">Guardar movimiento</button>
+            <button type="button" id="txCancel" class="btn-soft" hidden>Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="flex flex-wrap items-center gap-3">
+          <input id="fQ" placeholder="Buscar…" class="field min-w-48 flex-1">
+          <select id="fAccount" class="field"></select>
+          <select id="fCategory" class="field"></select>
+          <label class="flex items-center gap-2 text-sm text-slate-500">
+            <input type="checkbox" id="fMonth" checked class="size-4 accent-brand-600"> Solo este mes
+          </label>
+          <a id="exportCsv" class="btn-soft" href="#">⬇ Exportar CSV</a>
+        </div>
+        <div id="txList" class="mt-4"></div>
+      </div>
+    </section>
+
+    <!-- ================= CUENTAS ================= -->
+    <section id="view-accounts" class="view space-y-6">
+      <div class="card">
+        <h2 class="card-title">Nueva cuenta</h2>
+        <form id="accForm" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <input name="name" placeholder="Nombre" required maxlength="80" class="field lg:col-span-2">
+          <select name="type" class="field">
+            <option value="Corriente">Corriente</option>
+            <option value="Ahorro">Ahorro</option>
+            <option value="Efectivo">Efectivo</option>
+            <option value="TarjetaCredito">Tarjeta de crédito</option>
+            <option value="Inversion">Inversión</option>
+          </select>
+          <input name="initialBalance" type="number" step="0.01" placeholder="Saldo inicial" value="0" class="field">
+          <input name="currency" value="EUR" maxlength="3" class="field" aria-label="Moneda">
+          <button class="btn-primary sm:col-span-2 lg:col-span-5">Añadir cuenta</button>
+        </form>
+      </div>
+      <div id="accList" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- ================= PRESUPUESTOS ================= -->
+    <section id="view-budgets" class="view space-y-6">
+      <div class="card">
+        <h2 class="card-title">Presupuesto del mes</h2>
+        <form id="budForm" class="mt-4 flex flex-wrap gap-3">
+          <select name="categoryId" required class="field flex-1"></select>
+          <input name="limit" type="number" step="0.01" min="0.01" placeholder="Límite (€)" required class="field w-40">
+          <button class="btn-primary">Guardar</button>
+          <button type="button" id="copyBudgets" class="btn-soft">Copiar del mes anterior</button>
+        </form>
+      </div>
+      <div class="card"><div id="budList" class="space-y-6"></div></div>
+    </section>
+
+    <!-- ================= METAS ================= -->
+    <section id="view-goals" class="view space-y-6">
+      <div class="card">
+        <h2 class="card-title">Nueva meta de ahorro</h2>
+        <form id="goalForm" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <input name="name" placeholder="Nombre" required maxlength="80" class="field lg:col-span-2">
+          <input name="targetAmount" type="number" step="0.01" min="0.01" placeholder="Objetivo (€)" required class="field">
+          <input name="currentAmount" type="number" step="0.01" min="0" placeholder="Ahorrado (€)" value="0" class="field">
+          <input name="deadline" type="date" class="field" aria-label="Fecha límite">
+          <button class="btn-primary sm:col-span-2 lg:col-span-5">Crear meta</button>
+        </form>
+      </div>
+      <div id="goalList" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </section>
+
+    <!-- ================= CATEGORÍAS ================= -->
+    <section id="view-categories" class="view space-y-6">
+      <div class="card">
+        <h2 class="card-title">Nueva categoría</h2>
+        <form id="catForm" class="mt-4 flex flex-wrap gap-3">
+          <input name="name" placeholder="Nombre" required maxlength="60" class="field flex-1">
+          <select name="kind" class="field"><option value="Gasto">Gasto</option><option value="Ingreso">Ingreso</option></select>
+          <input name="color" type="color" value="#2f5fe3" class="h-11 w-14 cursor-pointer rounded-xl border border-slate-200 bg-white p-1" aria-label="Color">
+          <button class="btn-primary">Añadir</button>
+        </form>
+      </div>
+      <div class="card"><div id="catList" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div></div>
+    </section>
+  </main>
+
+  <div id="toast" role="status" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-medium text-white opacity-0 shadow-2xl transition"></div>
+  <script src="app.js"></script>
+</body>
+</html>
