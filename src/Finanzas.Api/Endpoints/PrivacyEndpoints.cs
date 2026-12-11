@@ -25,7 +25,7 @@ public static class PrivacyEndpoints
         {
             var data = await exporter.ExportAsync(user.FindFirstValue(ClaimTypes.Email) ?? user.Identity?.Name);
             var bytes = JsonSerializer.SerializeToUtf8Bytes(data, ExportJson);
-            return Results.File(bytes, "application/json", $"finanzas-mis-datos-{DateTime.UtcNow:yyyyMMdd}.json");
+            return Results.File(bytes, "application/json", $"zoriv-mis-datos-{DateTime.UtcNow:yyyyMMdd}.json");
         }).WithSummary("Descarga todos los datos del usuario en JSON");
 
         // Derecho de supresión (art. 17 RGPD). Se pide la contraseña para evitar borrados desde una sesión robada

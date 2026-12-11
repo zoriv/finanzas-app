@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Finanzas.Api.BackgroundServices;
@@ -34,8 +34,8 @@ if (config.GetValue("Recurring:WorkerEnabled", true))
 var openApiEnabled = config.GetValue("OpenApi:Enabled", builder.Environment.IsDevelopment());
 builder.Services.AddOpenApi(o => o.AddDocumentTransformer((doc, _, _) =>
 {
-    doc.Info.Title = "Finanzas API";
-    doc.Info.Description = "API de finanzas personales. Todas las rutas /api/* (salvo /api/auth/*) requieren sesión iniciada.";
+    doc.Info.Title = "Zoriv API";
+    doc.Info.Description = "API de Zoriv, finanzas personales. Todas las rutas /api/* (salvo /api/auth/*) requieren sesión iniciada.";
     return Task.CompletedTask;
 }));
 
@@ -53,6 +53,7 @@ builder.Services
 
 builder.Services.ConfigureApplicationCookie(o =>
 {
+    // Nombre interno anterior al cambio de marca a Zoriv: cambiarlo cerraría la sesión de todos los usuarios.
     o.Cookie.Name = "finanzas.auth";
     o.Cookie.HttpOnly = true;
     o.Cookie.SameSite = SameSiteMode.Strict; // protege frente a CSRF

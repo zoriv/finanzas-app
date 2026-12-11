@@ -26,11 +26,17 @@ export class ErrorApi extends Error {
  * @throws {ErrorApi} Con un mensaje en español listo para mostrar al usuario.
  */
 export async function api(ruta, opciones = {}) {
-  const respuesta = await fetch(`/api${ruta}`, {
-    ...opciones,
-    headers: { "Content-Type": "application/json", ...(opciones.headers ?? {}) },
-    body: opciones.body !== undefined ? JSON.stringify(opciones.body) : undefined,
-  });
+  let respuesta;
+  try {
+    respuesta = await fetch(`/api${ruta}`, {
+      ...opciones,
+      headers: { "Content-Type": "application/json", ...(opciones.headers ?? {}) },
+      body: opciones.body !== undefined ? JSON.stringify(opciones.body) : undefined,
+    });
+  } catch {
+    // fetch solo lanza excepción si no llega a haber respuesta (sin red, servidor caído). Su mensaje está en inglés.
+    throw new ErrorApi("No hay conexión con el servidor. Comprueba tu conexión a internet.", 0);
+  }
 
   if (respuesta.status === 401) {
     manejadorNoAutorizado();

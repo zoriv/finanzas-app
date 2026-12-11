@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Zoriv">
+  <!-- Icono de Zoriv: la Z del logotipo sobre un cuadrado azul redondeado. Se usa como favicon y en la app instalable.
+       La Z ocupa el 70 % central para que sobreviva al recorte circular de los iconos "maskable" de Android. -->
+  <defs>
+    <linearGradient id="icono-franja" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fe3ff"/>
+      <stop offset="1" stop-color="#3fd1c0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0a24a8"/>
+  <g transform="translate(96 170) scale(0.87)">
+    <polygon fill="#ffffff" points="38,4 370,4 177,152 345,152 345,200 3,200 190,53 38,53"/>
+    <polygon fill="url(#icono-franja)" points="285,4 370,4 112,200 28,200"/>
+  </g>
+</svg>

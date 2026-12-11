@@ -51,7 +51,7 @@ jobs:
       - name: Comprobar que no faltan migraciones
         run: |
           dotnet tool restore
-          dotnet ef migrations has-pending-model-changes -p src/Finanzas.Infrastructure -s src/Finanzas.Api --no-build -c Release
+          dotnet ef migrations has-pending-model-changes -p src/Finanzas.Infrastructure -s src/Finanzas.Api --no-build --configuration Release  # ojo: en dotnet ef "-c" es --context
         env:
           ConnectionStrings__Finanzas: "Server=127.0.0.1;Port=3306;Database=finanzas;User=root;Password=ci-only-root-password;"
 

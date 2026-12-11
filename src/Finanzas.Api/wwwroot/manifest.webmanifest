@@ -1,0 +1,22 @@
+{
+  "name": "Zoriv · Finanzas personales",
+  "short_name": "Zoriv",
+  "description": "Cuentas, movimientos, presupuestos y metas de ahorro en un solo sitio.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1349d8",
+  "theme_color": "#0a24a8",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "/img/zoriv-icono.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/img/zoriv-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/img/zoriv-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/img/zoriv-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nuevo movimiento", "url": "/#transactions", "icons": [{ "src": "/img/zoriv-192.png", "sizes": "192x192" }] },
+    { "name": "Informe anual", "url": "/#reports", "icons": [{ "src": "/img/zoriv-192.png", "sizes": "192x192" }] }
+  ]
+}

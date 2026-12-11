@@ -1,4 +1,6 @@
-# Finanzas
+<p align="center"><img src="src/Finanzas.Api/wwwroot/img/zoriv-logo.svg" alt="Zoriv" width="320"></p>
+
+# Zoriv
 
 [![CI](https://github.com/zoriv/finanzas-app/actions/workflows/ci.yml/badge.svg)](https://github.com/zoriv/finanzas-app/actions/workflows/ci.yml)
 
@@ -6,7 +8,16 @@ Aplicación web de finanzas personales multiusuario hecha en **C# / .NET 10**, c
 
 📋 **Planning:** [docs/ROADMAP.md](docs/ROADMAP.md) · 🏗️ **Arquitectura:** [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) · 🚀 **Despliegue:** [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) · 📝 **Cambios:** [CHANGELOG.md](CHANGELOG.md)
 
+> **Marca:** la app se llama **Zoriv**. Los nombres internos (proyectos `Finanzas.*`, base de datos `finanzas`,
+> cookie `finanzas.auth`) se mantienen para no romper instalaciones ni sesiones existentes. Logotipo en
+> `wwwroot/img/` (SVG en color, blanco e icono) y original en `docs/marca/`. Los PNG se regeneran con
+> `tools/generar-iconos.ps1`.
+
 ## Funcionalidades
+
+- **App instalable (PWA)**: se instala en el móvil o el escritorio con el icono de Zoriv y abre la interfaz sin conexión (los datos financieros nunca se guardan en caché).
+- **Modo oscuro**: claro, oscuro o según el sistema, con el botón ◐ de la cabecera.
+- **Verificación en dos pasos**: en Ajustes, con cualquier app de autenticación (TOTP) y 10 códigos de recuperación.
 
 - **Cuentas de usuario**: registro, inicio de sesión con cookie segura y bloqueo tras 5 intentos fallidos. Cada usuario solo ve sus datos.
 - **Resumen**: patrimonio neto y su evolución, ingresos frente a gastos, gasto de los últimos 7 días, gasto por categoría, presupuestos, próximos cargos recurrentes y últimos movimientos.

@@ -2,6 +2,10 @@
 @import "tailwindcss";
 @source "../wwwroot";
 
+/* Modo oscuro por clase: js/tema-inicial.js pone class="dark" en <html> según la preferencia guardada o la del
+   sistema. Así el usuario puede elegir claro u oscuro aunque su sistema diga otra cosa. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-brand-50: #eef3ff;
   --color-brand-100: #dbe5ff;
@@ -20,18 +24,57 @@
 }
 
 @layer components {
-  .card { @apply rounded-3xl bg-white p-6 shadow-xl shadow-brand-900/20; }
-  .card-title { @apply text-lg font-bold text-slate-900; }
+  .card { @apply rounded-3xl bg-white p-6 shadow-xl shadow-brand-900/20 dark:bg-slate-900 dark:shadow-black/40 dark:ring-1 dark:ring-white/5; }
+  .card-title { @apply text-lg font-bold text-slate-900 dark:text-slate-100; }
   .label { @apply text-xs font-medium text-slate-400; }
   .eyebrow { @apply text-[11px] font-semibold uppercase tracking-wider text-slate-400; }
-  .field { @apply rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100; }
+  .field { @apply rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800 dark:focus:ring-brand-900; }
   .btn-primary { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/30 transition hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60; }
-  .btn-soft { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-50 px-5 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-100; }
-  .icon-btn { @apply cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700; }
+  .btn-soft { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-50 px-5 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-100 dark:bg-brand-900/60 dark:text-brand-200 dark:hover:bg-brand-800; }
+  .icon-btn { @apply cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200; }
   .tab { @apply cursor-pointer rounded-full px-4 py-2 text-sm font-semibold text-brand-100 transition hover:bg-white/10 hover:text-white; }
-  .tab.active { @apply bg-white text-brand-700 shadow-md; }
+  .tab.active { @apply bg-white text-brand-700 shadow-md dark:bg-brand-600 dark:text-white; }
   .view { @apply hidden; }
   .view.active { @apply block; }
-  .track { @apply relative h-1.5 rounded-full bg-slate-200; }
+  .track { @apply relative h-1.5 rounded-full bg-slate-200 dark:bg-slate-700; }
   .num { @apply tabular-nums; }
 }
+
+/* ---------- Modo oscuro para las utilidades usadas en las plantillas ----------
+   Las vistas generan HTML con clases como bg-white o text-slate-800. En lugar de añadir "dark:" en cientos de
+   sitios, se reasignan aquí. Este bloque va fuera de @layer, así que tiene prioridad sobre las utilidades. */
+.dark body { background-color: #0b1530; color: var(--color-slate-200); }
+.dark .from-brand-700 { --tw-gradient-from: #08102a; }
+.dark .to-brand-600 { --tw-gradient-to: #0b1530; }
+.dark .bg-brand-600 { background-color: #0b1530; }
+
+.dark .bg-white { background-color: var(--color-slate-900); }
+.dark .bg-slate-50 { background-color: color-mix(in oklab, var(--color-slate-800) 70%, transparent); }
+.dark .bg-slate-100 { background-color: var(--color-slate-800); }
+.dark .bg-brand-50 { background-color: color-mix(in oklab, var(--color-brand-900) 70%, transparent); }
+.dark .bg-amber-50 { background-color: color-mix(in oklab, var(--color-amber-900) 40%, transparent); }
+.dark .bg-rose-50 { background-color: color-mix(in oklab, var(--color-rose-900) 40%, transparent); }
+
+.dark .text-slate-900 { color: var(--color-slate-50); }
+.dark .text-slate-800 { color: var(--color-slate-100); }
+.dark .text-slate-700 { color: var(--color-slate-200); }
+.dark .text-slate-600 { color: var(--color-slate-300); }
+.dark .text-slate-500 { color: var(--color-slate-400); }
+.dark .text-brand-700 { color: var(--color-brand-200); }
+.dark .text-brand-600 { color: var(--color-brand-300); }
+.dark .text-amber-800 { color: var(--color-amber-200); }
+.dark .text-rose-700 { color: var(--color-rose-300); }
+
+.dark .border-slate-100, .dark .border-slate-200 { border-color: var(--color-slate-800); }
+.dark .divide-slate-100 > :not(:last-child) { border-color: var(--color-slate-800); }
+.dark .ring-white { --tw-ring-color: var(--color-slate-900); }
+.dark hr { border-color: var(--color-slate-800); }
+
+/* Los gráficos SVG llevan colores fijos en atributos; CSS puede sobrescribirlos. */
+.dark svg [stroke="#eef2f7"] { stroke: var(--color-slate-800); }
+.dark svg [fill="#0f172a"] { fill: var(--color-slate-50); }
+.dark svg [fill="#e2e8f0"] { fill: var(--color-slate-700); }
+.dark svg circle[fill="#fff"] { fill: var(--color-slate-900); }
+
+/* Controles nativos (selector de fecha, barras de desplazamiento) en oscuro. */
+.dark { color-scheme: dark; }

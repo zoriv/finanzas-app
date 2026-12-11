@@ -1,10 +1,18 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Finanzas</title>
+  <title>Zoriv · Finanzas personales</title>
+  <meta name="description" content="Zoriv: cuentas, movimientos, presupuestos y metas de ahorro en un solo sitio.">
+  <meta name="theme-color" content="#0a24a8">
+  <!-- Icono y app instalable (PWA): ver manifest.webmanifest y js/pwa.js -->
+  <link rel="icon" href="img/zoriv-icono.svg" type="image/svg+xml">
+  <link rel="icon" href="img/zoriv-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="img/zoriv-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/app.css">
+  <script src="js/tema-inicial.js"></script>
 </head>
 <body class="min-h-screen bg-brand-600 font-sans text-slate-800 antialiased">
   <!-- Franja superior, como en el diseño -->
@@ -14,10 +22,8 @@
   <div id="authScreen" class="relative hidden min-h-screen items-center justify-center px-6 py-12">
     <div class="grid w-full max-w-5xl items-center gap-12 lg:grid-cols-2">
       <div class="text-white">
-        <svg class="size-12 text-mint-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-          <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/>
-        </svg>
-        <h1 class="mt-6 text-4xl font-extrabold leading-tight lg:text-5xl">Tus finanzas,<br>claras y bajo control</h1>
+        <img src="img/zoriv-logo-blanco.svg" alt="Zoriv" class="h-12 w-auto" width="336" height="48">
+        <h1 class="mt-8 text-4xl font-extrabold leading-tight lg:text-5xl">Tus finanzas,<br>claras y bajo control</h1>
         <p class="mt-4 max-w-md text-brand-100">Cuentas, movimientos, presupuestos y metas de ahorro en un solo sitio. Tus datos son solo tuyos.</p>
       </div>
 
@@ -40,6 +46,12 @@
           <label id="demoOption" class="hidden items-center gap-2 text-sm text-slate-600">
             <input type="checkbox" name="demoData" checked class="size-4 accent-brand-600"> Empezar con datos de ejemplo
           </label>
+          <!-- Solo aparece si la cuenta tiene activada la verificación en dos pasos (js/vistas/acceso.js) -->
+          <div id="authCodeBox" class="hidden">
+            <label for="authCode" class="label">Código de verificación</label>
+            <input id="authCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" placeholder="123456 o un código de recuperación" class="field mt-1 w-full tracking-widest">
+            <p class="mt-1.5 text-xs text-slate-400">Abre tu app de autenticación (Google Authenticator, Microsoft Authenticator, 1Password…).</p>
+          </div>
           <p id="authError" class="hidden rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert"></p>
           <button id="authSubmit" class="btn-primary w-full">Entrar</button>
         </form>
@@ -50,12 +62,9 @@
   <div id="appShell" class="hidden">
   <header class="relative mx-auto flex max-w-7xl flex-wrap items-center gap-6 px-6 pt-8">
     <div class="flex items-center gap-3">
-      <svg class="size-9 text-mint-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-        <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/>
-      </svg>
       <div>
-        <div class="text-xl font-extrabold leading-tight text-white">Finanzas</div>
-        <div class="text-xs text-brand-200">Tu dinero, claro y bajo control</div>
+        <img src="img/zoriv-logo-blanco.svg" alt="Zoriv" class="h-7 w-auto" width="195" height="28">
+        <div class="mt-1.5 text-xs text-brand-200">Tu dinero, claro y bajo control</div>
       </div>
     </div>
 
@@ -79,6 +88,10 @@
 
     <div class="flex items-center gap-3 text-sm text-brand-100">
       <span id="userEmail" class="hidden max-w-48 truncate sm:inline"></span>
+      <!-- Solo aparece cuando el navegador permite instalar la app (js/nucleo/pwa.js) -->
+      <button id="installBtn" class="hidden cursor-pointer rounded-full bg-mint-400 px-4 py-2 font-semibold text-brand-900 hover:bg-mint-300">⬇ Instalar app</button>
+      <!-- Alterna claro / oscuro / según el sistema (js/nucleo/tema.js) -->
+      <button id="themeBtn" class="grid size-9 cursor-pointer place-items-center rounded-full bg-white/10 text-white hover:bg-white/20" aria-label="Cambiar tema" title="Tema">◐</button>
       <button id="logoutBtn" class="cursor-pointer rounded-full bg-white/10 px-4 py-2 font-semibold text-white hover:bg-white/20">Salir</button>
     </div>
   </header>
@@ -437,6 +450,44 @@
             <p class="text-xs text-slate-400">Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.</p>
             <button class="btn-primary w-full">Actualizar contraseña</button>
           </form>
+
+          <hr class="my-6 border-slate-100">
+          <!-- Verificación en dos pasos (js/vistas/dosPasos.js) -->
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="card-title">Verificación en dos pasos</h2>
+            <span id="tfaStatus" class="rounded-full px-3 py-1 text-xs font-semibold"></span>
+          </div>
+          <p class="mt-1 text-sm text-slate-500">Además de la contraseña, te pedirá un código de 6 cifras de una app de autenticación del móvil.</p>
+
+          <div id="tfaOff" class="mt-4 hidden">
+            <button id="tfaStart" class="btn-soft w-full">Activar verificación en dos pasos</button>
+          </div>
+
+          <div id="tfaSetup" class="mt-4 hidden space-y-3">
+            <ol class="list-decimal space-y-2 pl-5 text-sm text-slate-600">
+              <li>En tu app de autenticación, añade una cuenta nueva con esta clave
+                (o <a id="tfaLink" class="font-semibold text-brand-600 underline" href="#">ábrela directamente</a> si estás en el móvil):</li>
+            </ol>
+            <code id="tfaKey" class="block select-all rounded-xl bg-slate-100 px-3 py-3 text-center font-mono text-base tracking-widest text-slate-800"></code>
+            <ol start="2" class="list-decimal pl-5 text-sm text-slate-600"><li>Escribe el código de 6 cifras que muestra la app:</li></ol>
+            <form id="tfaEnableForm" class="flex gap-2">
+              <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required placeholder="123456" class="field flex-1 text-center tracking-widest">
+              <button class="btn-primary">Activar</button>
+            </form>
+          </div>
+
+          <div id="tfaOn" class="mt-4 hidden space-y-3">
+            <p class="text-sm text-slate-600">Te quedan <b id="tfaCodesLeft">0</b> códigos de recuperación (sirven si pierdes el móvil; cada uno se usa una vez).</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="tfaNewCodes" class="btn-soft flex-1">Generar códigos nuevos</button>
+              <button id="tfaDisable" class="inline-flex flex-1 cursor-pointer items-center justify-center rounded-xl bg-rose-50 px-5 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100">Desactivar</button>
+            </div>
+          </div>
+
+          <div id="tfaCodes" class="mt-4 hidden rounded-2xl bg-amber-50 p-4">
+            <p class="text-sm font-semibold text-amber-800">Guarda estos códigos de recuperación en un lugar seguro. No se volverán a mostrar.</p>
+            <ul id="tfaCodeList" class="mt-3 grid grid-cols-2 gap-1 font-mono text-sm text-slate-800"></ul>
+          </div>
         </div>
         <div class="card">
           <h2 class="card-title">Tus datos</h2>

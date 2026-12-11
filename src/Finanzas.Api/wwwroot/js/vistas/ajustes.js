@@ -3,11 +3,16 @@ import { api, ErrorApi } from "../nucleo/api.js";
 import { $ } from "../nucleo/dom.js";
 import { avisar, protegido } from "../nucleo/notificaciones.js";
 import { mensajeIdentity, mostrarAcceso } from "./acceso.js";
+import * as dosPasos from "./dosPasos.js";
 
-/** No hay datos que cargar: los formularios son estáticos. */
-export async function cargar() {}
+/** Lo único que se consulta al entrar es el estado de la verificación en dos pasos. */
+export async function cargar() {
+  await dosPasos.cargar();
+}
 
 export function iniciar() {
+  dosPasos.iniciar();
+
   // Identity expone el cambio de contraseña en POST /api/auth/manage/info con oldPassword y newPassword.
   $("#passwordForm").addEventListener("submit", protegido(async (e) => {
     e.preventDefault();

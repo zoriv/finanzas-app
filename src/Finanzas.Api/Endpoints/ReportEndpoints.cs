@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text;
 using Finanzas.Domain.Reports;
 using Finanzas.Infrastructure;
@@ -25,7 +25,7 @@ public static class ReportEndpoints
             var y = NormalizeYear(year);
             var report = await BuildAsync(db, y);
             var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(ToCsv(report))).ToArray();
-            return Results.File(bytes, "text/csv; charset=utf-8", $"informe-{y}.csv");
+            return Results.File(bytes, "text/csv; charset=utf-8", $"zoriv-informe-{y}.csv");
         }).WithSummary("Matriz de gasto por categoría y mes en CSV (separador ; y coma decimal)");
 
         g.MapGet("/years", async (FinanzasDbContext db) =>

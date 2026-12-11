@@ -5,6 +5,8 @@
 //   componentes/ fragmentos de HTML reutilizables (gráficos SVG, listas)
 //   vistas/      una por pestaña, cada una con `iniciar()` (eventos, una vez) y `cargar()` (datos, cada vez)
 import { iniciarNavegacion, mostrar, registrarVista, vistaInicial } from "./nucleo/navegacion.js";
+import { iniciarPwa } from "./nucleo/pwa.js";
+import { iniciarTema } from "./nucleo/tema.js";
 import * as acceso from "./vistas/acceso.js";
 import * as ajustes from "./vistas/ajustes.js";
 import * as categorias from "./vistas/categorias.js";
@@ -34,6 +36,8 @@ for (const [nombre, modulo] of Object.entries(VISTAS)) {
   modulo.iniciar?.();
 }
 iniciarNavegacion();
+iniciarTema();
+iniciarPwa();
 
 // Al entrar (sesión existente o recién iniciada) se abre la vista de la URL o el resumen.
 acceso.iniciar(() => mostrar(vistaInicial()));

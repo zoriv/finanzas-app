@@ -25,7 +25,7 @@ public static class TransactionEndpoints
                 sb.Append(string.Join(';', t.Date.ToString("yyyy-MM-dd"), t.Type, t.Amount.ToString(CultureInfo.InvariantCulture),
                     Csv(t.AccountName), Csv(t.TargetAccountName), Csv(t.CategoryName), Csv(t.Description))).Append('\n');
             var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
-            return Results.File(bytes, "text/csv; charset=utf-8", "movimientos.csv");
+            return Results.File(bytes, "text/csv; charset=utf-8", "zoriv-movimientos.csv");
         });
 
         g.MapPost("/", async (TransactionInput input, FinanzasDbContext db, CategorizationService categorization) =>

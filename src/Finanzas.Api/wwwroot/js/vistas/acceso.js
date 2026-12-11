@@ -17,6 +17,8 @@ const ERRORES_IDENTITY = {
   PasswordRequiresUpper: "La contraseña necesita al menos una mayúscula.",
   PasswordRequiresLower: "La contraseña necesita al menos una minúscula.",
   PasswordRequiresUniqueChars: "La contraseña necesita más caracteres distintos.",
+  InvalidTwoFactorCode: "El código de verificación no es correcto.",
+  RequiresTwoFactor: "Introduce el código de tu app de autenticación.",
 };
 
 let modo = "login";
@@ -36,16 +38,42 @@ export async function mensajeIdentity(respuesta, porDefecto401 = "Email o contra
     return [...new Set(mensajes)].join(" ");
   }
   if (problema.detail === "LockedOut") return "Cuenta bloqueada temporalmente por demasiados intentos. Prueba en 15 minutos.";
+  if (problema.detail === "RequiresTwoFactor") return "Introduce el código de tu app de autenticación.";
   return respuesta.status === 401 ? porDefecto401 : `Error ${respuesta.status}`;
 }
 
+/**
+ * POST a los endpoints de Identity. Si falla, lanza un Error con el mensaje en español y, en `codigo`, el detalle
+ * técnico de Identity ("RequiresTwoFactor", "LockedOut", "Failed"…) para que quien llama pueda reaccionar.
+ */
 async function postIdentity(ruta, cuerpo) {
   const respuesta = await fetch(`/api/auth${ruta}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(cuerpo),
   });
-  if (!respuesta.ok) throw new Error(await mensajeIdentity(respuesta));
+  if (respuesta.ok) return;
+  const detalle = await respuesta.clone().json().then((p) => p.detail).catch(() => null);
+  const error = new Error(await mensajeIdentity(respuesta));
+  error.codigo = detalle;
+  throw error;
+}
+
+/**
+ * Cuerpo del login. El campo de código acepta tanto el de 6 cifras de la app como un código de recuperación
+ * (que tiene letras): se distingue por el formato.
+ */
+function cuerpoLogin(email, password) {
+  const codigo = $("#authCode").value.replace(/\s/g, "");
+  if (!codigo) return { email, password };
+  return /^\d{6}$/.test(codigo) ? { email, password, twoFactorCode: codigo } : { email, password, twoFactorRecoveryCode: codigo };
+}
+
+/** Muestra u oculta el campo del código de verificación. */
+function mostrarCampoCodigo(visible) {
+  $("#authCodeBox").classList.toggle("hidden", !visible);
+  if (visible) $("#authCode").focus();
+  else $("#authCode").value = "";
 }
 
 function fijarModo(nuevo) {
@@ -58,6 +86,7 @@ function fijarModo(nuevo) {
   $("#demoOption").classList.toggle("hidden", !registro);
   $("#demoOption").classList.toggle("flex", registro);
   $("#authError").classList.add("hidden");
+  mostrarCampoCodigo(false);
 }
 
 /** Oculta la aplicación y muestra el formulario de acceso. */
@@ -96,13 +125,16 @@ export async function iniciar(entrar) {
     error.classList.add("hidden");
     try {
       if (modo === "register") await postIdentity("/register", { email, password });
-      await postIdentity("/login?useCookies=true", { email, password });
+      await postIdentity("/login?useCookies=true", cuerpoLogin(email, password));
       // El alta inicial crea las categorías por defecto y, si se pidió, los datos de ejemplo.
       if (modo === "register") await api("/onboarding", { method: "POST", body: { demoData: datosDemo } });
       e.target.reset();
+      mostrarCampoCodigo(false);
       fijarModo("login");
       mostrarAplicacion(email);
     } catch (ex) {
+      // La contraseña era correcta pero la cuenta tiene 2FA: se pide el código y se reenvía el mismo formulario.
+      if (ex.codigo === "RequiresTwoFactor") mostrarCampoCodigo(true);
       error.textContent = ex.message;
       error.classList.remove("hidden");
     } finally {

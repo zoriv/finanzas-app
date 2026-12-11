@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 204" role="img" aria-label="Zoriv">
+  <!-- Logotipo de Zoriv redibujado en vectores a partir de docs/marca/zoriv-logo-original.png.
+       Versión en color, para fondos claros. La franja diagonal de la Z lleva el degradado azul claro de la marca. -->
+  <defs>
+    <linearGradient id="zoriv-franja" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#00a8ff"/>
+      <stop offset="1" stop-color="#2a7fff"/>
+    </linearGradient>
+  </defs>
+  <g fill="#0a24a8">
+    <polygon points="38,4 370,4 177,152 345,152 345,200 3,200 190,53 38,53"/>
+    <path fill-rule="evenodd" d="M422,4 H610 A60,60 0 0 1 670,64 V140 A60,60 0 0 1 610,200 H422 A60,60 0 0 1 362,140 V64 A60,60 0 0 1 422,4 Z
+      M440,53 A22,22 0 0 0 418,75 V130 A22,22 0 0 0 440,152 H592 A22,22 0 0 0 614,130 V75 A22,22 0 0 0 592,53 Z"/>
+    <path d="M695,4 H915 Q980,4 980,65 V80 Q980,132 930,137 H885 L970,200 H885 L775,112 Q766,104 766,97 H895 Q918,97 918,75 V70 Q918,53 895,53 H751 V200 H695 Z"/>
+    <rect x="1008" y="4" width="56" height="196"/>
+    <path d="M1080,4 H1145 L1248,148 L1348,4 H1415 L1290,190 Q1282,200 1270,200 H1235 Q1222,200 1212,190 Z"/>
+  </g>
+  <polygon fill="url(#zoriv-franja)" points="285,4 370,4 112,200 28,200"/>
+</svg>

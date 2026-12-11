@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [1.3.0] — 2026-12-11
+
+### Añadido
+- **Nueva marca: Zoriv.** Logotipo vectorial (color, blanco e icono), favicon e iconos PNG; títulos, OpenAPI
+  («Zoriv API») y nombres de las descargas (`zoriv-movimientos.csv`, `zoriv-informe-AAAA.csv`, `zoriv-mis-datos-…json`).
+- **App instalable (PWA)**: `manifest.webmanifest`, service worker «primero la red» que nunca guarda `/api/*`,
+  botón «Instalar app» y aviso de pérdida de conexión.
+- **Modo oscuro** con tres modos (sistema, claro, oscuro) y sin destello al cargar.
+- **Verificación en dos pasos** (TOTP) en Ajustes: activar con clave o enlace `otpauth://`, códigos de recuperación,
+  regenerarlos y desactivar. El inicio de sesión pide el código cuando hace falta.
+- Mensaje en español cuando no hay conexión con el servidor.
+
+### Corregido
+- CI: la comprobación de migraciones pendientes usaba `-c Release`, que en `dotnet ef` significa `--context`.
+
 ## [1.2.0] — 2026-12-11
 
 ### Añadido
