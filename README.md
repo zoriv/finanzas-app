@@ -1,64 +1,57 @@
 # Finanzas
 
-Aplicación web de finanzas personales hecha en **C# / .NET 10**, con base de datos **MySQL/MariaDB** (gestionable con **phpMyAdmin**) e interfaz en **Tailwind CSS**.
+[![CI](https://github.com/zoriv/finanzas-app/actions/workflows/ci.yml/badge.svg)](https://github.com/zoriv/finanzas-app/actions/workflows/ci.yml)
+
+Aplicación web de finanzas personales multiusuario hecha en **C# / .NET 10**, con **MySQL/MariaDB** (gestionable con **phpMyAdmin**) e interfaz en **Tailwind CSS**.
+
+📋 **Planning y estado del proyecto:** [docs/ROADMAP.md](docs/ROADMAP.md)
 
 ## Funcionalidades
 
-- **Resumen**: patrimonio neto, evolución de los últimos 6 meses, ingresos frente a gastos, gasto por categoría (donut), presupuestos y últimos movimientos.
-- **Movimientos**: ingresos, gastos y transferencias entre cuentas, con edición, búsqueda, filtros y exportación a CSV.
-- **Cuentas**: corriente, ahorro, efectivo, tarjeta de crédito e inversión, con saldo calculado al momento; se pueden archivar.
-- **Presupuestos** mensuales por categoría, con aviso al llegar al 80 % y alerta al superarlo; se pueden copiar del mes anterior.
-- **Metas de ahorro**: progreso, aportaciones y retiradas, y cuánto hay que ahorrar al mes para llegar a la fecha límite.
-- **Categorías** de ingreso y de gasto, con color.
+- **Cuentas de usuario**: registro, inicio de sesión con cookie segura y bloqueo tras 5 intentos fallidos. Cada usuario solo ve sus datos.
+- **Resumen**: patrimonio neto y su evolución, ingresos frente a gastos, gasto por categoría, presupuestos y últimos movimientos.
+- **Movimientos**: ingresos, gastos y transferencias, con edición, búsqueda, filtros y exportación a CSV (protegida contra inyección de fórmulas).
+- **Cuentas**: corriente, ahorro, efectivo, tarjeta de crédito e inversión, con saldo calculado al momento.
+- **Presupuestos** mensuales por categoría, con aviso al 80 % y alerta al superarlos.
+- **Metas de ahorro**, con cálculo de cuánto ahorrar al mes para llegar a tiempo.
+- **Categorías** con color. Al registrarse se crean 9 por defecto y, si se quiere, 6 meses de datos de ejemplo.
 
 ## Estructura
 
 ```
-Finanzas.slnx
 ├─ src/
-│  ├─ Finanzas.Domain/          Entidades y lógica financiera pura (sin dependencias)
-│  ├─ Finanzas.Infrastructure/  EF Core + MySQL (Pomelo) y datos de ejemplo
-│  └─ Finanzas.Api/             API REST (Minimal APIs) + interfaz web en wwwroot/
-├─ tests/Finanzas.Tests/        Tests unitarios y de integración (xUnit)
-└─ database/finanzas.sql        Esquema para importar en phpMyAdmin
+│  ├─ Finanzas.Domain/           Entidades y lógica financiera pura (sin dependencias)
+│  ├─ Finanzas.Infrastructure/   EF Core + MySQL (Pomelo), Identity, migraciones, datos de ejemplo
+│  │  └─ Migrations/
+│  └─ Finanzas.Api/              Minimal APIs + interfaz web
+│     ├─ Endpoints/              Un archivo por área (cuentas, movimientos…)
+│     ├─ Infrastructure/         Usuario actual, cabeceras de seguridad
+│     ├─ Styles/app.css          Entrada de Tailwind → wwwroot/css/app.css
+│     └─ wwwroot/                HTML + JS de la interfaz
+├─ tests/Finanzas.Tests/         Tests unitarios y de integración (xUnit, MySQL real)
+├─ database/finanzas.sql         Script SQL idempotente generado desde las migraciones
+├─ docs/ROADMAP.md               Planning por fases y checklist de producción
+├─ Dockerfile                    Imagen multi-etapa, usuario sin root
+├─ docker-compose.yml            App + MariaDB + phpMyAdmin (opcional)
+└─ .github/                      CI (GitHub Actions) y Dependabot
 ```
 
-## Requisitos
+## Desarrollo local (Windows + XAMPP)
 
-- .NET SDK 10 o superior
-- MySQL o MariaDB (por ejemplo, el de **XAMPP**) en `localhost:3306`
+Requisitos: **.NET SDK 10+**, **Node.js 20+** y **XAMPP** (MariaDB y phpMyAdmin).
 
-## Puesta en marcha con XAMPP
-
-1. Abre el panel de XAMPP y arranca **Apache** y **MySQL**.
-2. phpMyAdmin queda disponible en <http://localhost/phpmyadmin>.
-3. Ejecuta la app:
+1. Arranca **Apache** y **MySQL** en el panel de XAMPP. phpMyAdmin queda en <http://localhost/phpmyadmin>.
+2. Ejecuta la app:
 
    ```powershell
    dotnet run --project src/Finanzas.Api --urls http://localhost:5080
    ```
 
-4. Abre <http://localhost:5080>.
+3. Abre <http://localhost:5080> y crea una cuenta.
 
-En el primer arranque la app crea la base de datos `finanzas` y la rellena con 6 meses de datos de ejemplo. Para empezar con la base vacía, pon `"SeedDemoData": false` en `src/Finanzas.Api/appsettings.json`.
+En desarrollo la app aplica las migraciones al arrancar y crea la base de datos `finanzas`. El CSS de Tailwind se compila solo al compilar el proyecto (la primera vez ejecuta `npm ci`). Para editar estilos con recarga, usa `npm run watch:css`.
 
-Si prefieres crear las tablas a mano, importa `database/finanzas.sql` desde la pestaña **Importar** de phpMyAdmin.
-
-### Conexión
-
-La cadena de conexión está en `src/Finanzas.Api/appsettings.json`:
-
-```json
-"ConnectionStrings": {
-  "Finanzas": "Server=localhost;Port=3306;Database=finanzas;User=root;Password=;"
-}
-```
-
-Esa es la configuración por defecto de XAMPP (`root` sin contraseña), válida **solo para desarrollo local**. En cualquier otro entorno, crea un usuario MySQL propio y pasa la cadena por variable de entorno:
-
-```powershell
-$env:ConnectionStrings__Finanzas = "Server=...;Database=finanzas;User=finanzas;Password=..."
-```
+La conexión de desarrollo está en `src/Finanzas.Api/appsettings.Development.json` (`root` sin contraseña, el valor por defecto de XAMPP). **Solo vale para tu PC**: ese archivo no se usa en producción.
 
 ## Tests
 
@@ -66,25 +59,69 @@ $env:ConnectionStrings__Finanzas = "Server=...;Database=finanzas;User=finanzas;P
 dotnet test
 ```
 
-Los tests de integración crean una base de datos temporal `finanzas_test_xxxx` en el MySQL local y la borran al terminar. Para usar otro servidor, define `FINANZAS_TEST_MYSQL` (por ejemplo `Server=localhost;Port=3306;User=root;Password=;`).
+44 tests: lógica financiera, validaciones, autenticación, aislamiento entre usuarios, health checks, cabeceras de seguridad y exportación CSV. Los de integración crean una base de datos temporal `finanzas_test_xxxx` con las migraciones y la borran al terminar. Para usar otro servidor, define `FINANZAS_TEST_MYSQL`.
+
+## Despliegue en producción
+
+Antes de nada, repasa la **checklist** de [docs/ROADMAP.md](docs/ROADMAP.md#checklist-de-salida-a-producción).
+
+### Con Docker Compose (recomendado)
+
+```bash
+cp .env.example .env        # edita las contraseñas
+docker compose up -d --build
+```
+
+- La app queda en `127.0.0.1:8080`. Pon delante un proxy inverso con HTTPS, por ejemplo Caddy: `finanzas.tudominio.com { reverse_proxy 127.0.0.1:8080 }`.
+- La base de datos usa un usuario propio (`finanzas`), no `root`.
+- Las migraciones se aplican al arrancar (`Database__MigrateOnStartup=true`).
+- phpMyAdmin solo arranca si lo pides (`docker compose --profile admin up -d`) y escucha en `127.0.0.1:8081`. Accede por túnel SSH, nunca abierto a internet.
+
+### Sin Docker
+
+```powershell
+dotnet publish src/Finanzas.Api -c Release -o ./publish
+```
+
+Variables de entorno necesarias:
+
+| Variable | Ejemplo | Descripción |
+|---|---|---|
+| `ASPNETCORE_ENVIRONMENT` | `Production` | Activa HSTS, cookies solo HTTPS y logs JSON |
+| `ConnectionStrings__Finanzas` | `Server=...;Database=finanzas;User=finanzas;Password=...` | Conexión a MySQL/MariaDB |
+| `Database__ServerVersion` | `8.0.36-mysql` o `11.4.0-mariadb` | Versión del servidor de base de datos |
+| `Database__MigrateOnStartup` | `false` | Si es `false`, aplica antes el script SQL |
+| `DataProtection__KeysPath` | `/var/finanzas/keys` | Carpeta persistente para las claves de sesión |
+| `ReverseProxy__TrustAllProxies` | `true` | Solo si la app no es accesible directamente desde internet |
+| `RateLimiting__AuthPerMinute` | `10` | Intentos de login/registro por IP y minuto |
+
+Para aplicar las migraciones a mano, genera el script con `dotnet ef migrations script --idempotent` o importa `database/finanzas.sql` desde phpMyAdmin.
+
+## Seguridad
+
+- Identity con contraseñas fuertes, bloqueo por intentos y cookies `HttpOnly` + `SameSite=Strict` (+ `Secure` en producción).
+- Aislamiento por usuario con filtros globales de EF Core: cualquier consulta queda limitada al usuario de la sesión, y el propietario se asigna y protege al guardar.
+- Cabeceras: Content-Security-Policy sin recursos externos, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy y Permissions-Policy.
+- Rate limiting en autenticación (por IP) y en la API (por usuario).
+- Sin credenciales en el repositorio; los secretos van por variables de entorno.
+- Imagen Docker sin root; Dependabot vigila las dependencias.
 
 ## API
 
+Todas las rutas `/api/*` (salvo `/api/auth/*`) requieren sesión iniciada.
+
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/dashboard?year=&month=` | Datos del panel de resumen |
-| GET/POST | `/api/accounts` | Listar / crear cuentas |
-| PUT/DELETE | `/api/accounts/{id}` | Editar / eliminar cuenta |
-| GET/POST | `/api/categories` | Listar / crear categorías |
-| DELETE | `/api/categories/{id}` | Eliminar categoría |
-| GET/POST | `/api/transactions` | Listar (filtros `from`, `to`, `accountId`, `categoryId`, `q`) / crear |
-| PUT/DELETE | `/api/transactions/{id}` | Editar / eliminar movimiento |
-| GET | `/api/transactions/export.csv` | Exportar a CSV (mismos filtros) |
-| GET/POST | `/api/budgets` | Uso de presupuestos del mes / crear o actualizar |
-| POST | `/api/budgets/copy-previous` | Copiar presupuestos del mes anterior |
-| DELETE | `/api/budgets/{id}` | Eliminar presupuesto |
-| GET/POST | `/api/goals` | Listar / crear metas |
-| POST | `/api/goals/{id}/contribute` | Aportar (importe positivo) o retirar (negativo) |
-| DELETE | `/api/goals/{id}` | Eliminar meta |
-
-> La interfaz carga Tailwind desde su CDN, que compila las clases en el navegador. Es cómodo para desarrollo; para producción conviene generar el CSS con la CLI de Tailwind.
+| POST | `/api/auth/register` | Crear cuenta `{ email, password }` |
+| POST | `/api/auth/login?useCookies=true` | Iniciar sesión |
+| POST | `/api/auth/logout` | Cerrar sesión |
+| GET | `/api/me` | Usuario actual |
+| POST | `/api/onboarding` | Categorías por defecto y datos de ejemplo opcionales `{ demoData }` |
+| GET | `/api/dashboard?year=&month=` | Datos del panel |
+| GET/POST | `/api/accounts` · PUT/DELETE `/api/accounts/{id}` | Cuentas |
+| GET/POST | `/api/categories` · DELETE `/api/categories/{id}` | Categorías |
+| GET/POST | `/api/transactions` · PUT/DELETE `/api/transactions/{id}` | Movimientos (filtros `from`, `to`, `accountId`, `categoryId`, `q`) |
+| GET | `/api/transactions/export.csv` | Exportar CSV |
+| GET/POST | `/api/budgets` · POST `/api/budgets/copy-previous` · DELETE `/api/budgets/{id}` | Presupuestos |
+| GET/POST | `/api/goals` · POST `/api/goals/{id}/contribute` · DELETE `/api/goals/{id}` | Metas |
+| GET | `/health/live`, `/health/ready` | Health checks (sin sesión) |

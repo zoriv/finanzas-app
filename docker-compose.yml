@@ -1,0 +1,55 @@
+# Despliegue con Docker Compose: app + MariaDB (+ phpMyAdmin opcional).
+#   1. cp .env.example .env   y pon contraseñas fuertes
+#   2. docker compose up -d --build
+#   3. (opcional) docker compose --profile admin up -d   → phpMyAdmin en http://127.0.0.1:8081
+#
+# Los puertos se publican solo en 127.0.0.1: pon delante un proxy inverso con HTTPS (Caddy, Nginx…).
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: finanzas
+      MARIADB_USER: finanzas
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en el archivo .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Define DB_ROOT_PASSWORD en el archivo .env}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    image: finanzas-app:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Finanzas: "Server=db;Port=3306;Database=finanzas;User=finanzas;Password=${DB_PASSWORD}"
+      Database__ServerVersion: "11.4.0-mariadb"
+      Database__MigrateOnStartup: "true"
+      ReverseProxy__TrustAllProxies: "true"
+    volumes:
+      - dp-keys:/home/app/keys
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    profiles: ["admin"] # no arranca salvo con --profile admin
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+    ports:
+      - "127.0.0.1:${PMA_PORT:-8081}:80"
+
+volumes:
+  db-data:
+  dp-keys:

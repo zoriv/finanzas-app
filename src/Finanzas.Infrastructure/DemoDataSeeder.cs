@@ -2,31 +2,58 @@ using Finanzas.Domain;
 
 namespace Finanzas.Infrastructure;
 
-/// <summary>Rellena una base de datos vacía con datos de ejemplo de los últimos 6 meses.</summary>
+/// <summary>
+/// Datos iniciales del usuario actual: categorías por defecto y, opcionalmente, 6 meses de datos de ejemplo.
+/// Todo lo que crea queda asignado al usuario de <see cref="FinanzasDbContext.CurrentUserId"/>.
+/// </summary>
 public static class DemoDataSeeder
 {
-    public static void Seed(FinanzasDbContext db, DateOnly today, int randomSeed = 42)
+    private static readonly (string Name, CategoryKind Kind, string Color)[] Defaults =
+    [
+        ("Nómina", CategoryKind.Ingreso, "#0f9d75"),
+        ("Ingresos extra", CategoryKind.Ingreso, "#3fb68b"),
+        ("Vivienda", CategoryKind.Gasto, "#2a78d6"),
+        ("Supermercado", CategoryKind.Gasto, "#e8833a"),
+        ("Transporte", CategoryKind.Gasto, "#8a5cd1"),
+        ("Ocio", CategoryKind.Gasto, "#d6457a"),
+        ("Restaurantes", CategoryKind.Gasto, "#c9a227"),
+        ("Suministros", CategoryKind.Gasto, "#1aa3b8"),
+        ("Salud", CategoryKind.Gasto, "#5b8c3a"),
+    ];
+
+    /// <summary>Crea las categorías por defecto si el usuario todavía no tiene ninguna.</summary>
+    public static void EnsureDefaultCategories(FinanzasDbContext db)
     {
-        if (db.Accounts.Any()) return;
+        if (db.Categories.Any()) return;
+        db.Categories.AddRange(Defaults.Select(d => new Category { Name = d.Name, Kind = d.Kind, Color = d.Color }));
+        db.SaveChanges();
+    }
+
+    /// <summary>Crea cuentas, movimientos, presupuestos y metas de ejemplo si el usuario no tiene cuentas.</summary>
+    public static bool Seed(FinanzasDbContext db, DateOnly today, int randomSeed = 42)
+    {
+        if (db.Accounts.Any()) return false;
+        EnsureDefaultCategories(db);
 
         var corriente = new Account { Name = "Cuenta nómina", Type = AccountType.Corriente, InitialBalance = 1500 };
         var ahorro = new Account { Name = "Cuenta ahorro", Type = AccountType.Ahorro, InitialBalance = 6000 };
         var efectivo = new Account { Name = "Cartera", Type = AccountType.Efectivo, InitialBalance = 120 };
         var tarjeta = new Account { Name = "Tarjeta de crédito", Type = AccountType.TarjetaCredito, InitialBalance = 0 };
         db.Accounts.AddRange(corriente, ahorro, efectivo, tarjeta);
-
-        Category Cat(string n, CategoryKind k, string color) => new() { Name = n, Kind = k, Color = color };
-        var nomina = Cat("Nómina", CategoryKind.Ingreso, "#0f9d75");
-        var extra = Cat("Ingresos extra", CategoryKind.Ingreso, "#3fb68b");
-        var vivienda = Cat("Vivienda", CategoryKind.Gasto, "#2a78d6");
-        var super = Cat("Supermercado", CategoryKind.Gasto, "#e8833a");
-        var transporte = Cat("Transporte", CategoryKind.Gasto, "#8a5cd1");
-        var ocio = Cat("Ocio", CategoryKind.Gasto, "#d6457a");
-        var restaurantes = Cat("Restaurantes", CategoryKind.Gasto, "#c9a227");
-        var suministros = Cat("Suministros", CategoryKind.Gasto, "#1aa3b8");
-        var salud = Cat("Salud", CategoryKind.Gasto, "#5b8c3a");
-        db.Categories.AddRange(nomina, extra, vivienda, super, transporte, ocio, restaurantes, suministros, salud);
         db.SaveChanges();
+
+        // Usa las categorías del usuario; si borró alguna por defecto, los movimientos quedan sin categoría.
+        var cats = db.Categories.ToList();
+        Category? Cat(string name, CategoryKind kind) => cats.FirstOrDefault(c => c.Name == name && c.Kind == kind);
+        var nomina = Cat("Nómina", CategoryKind.Ingreso);
+        var extra = Cat("Ingresos extra", CategoryKind.Ingreso);
+        var vivienda = Cat("Vivienda", CategoryKind.Gasto);
+        var super = Cat("Supermercado", CategoryKind.Gasto);
+        var transporte = Cat("Transporte", CategoryKind.Gasto);
+        var ocio = Cat("Ocio", CategoryKind.Gasto);
+        var restaurantes = Cat("Restaurantes", CategoryKind.Gasto);
+        var suministros = Cat("Suministros", CategoryKind.Gasto);
+        var salud = Cat("Salud", CategoryKind.Gasto);
 
         var rnd = new Random(randomSeed);
         decimal R(int min, int max) => Math.Round(min + (decimal)rnd.NextDouble() * (max - min), 2);
@@ -84,12 +111,14 @@ public static class DemoDataSeeder
         }
 
         foreach (var (cat, limit) in new[] { (super, 350m), (ocio, 100m), (restaurantes, 120m), (transporte, 110m), (suministros, 140m) })
-            db.Budgets.Add(new Budget { CategoryId = cat.Id, Year = today.Year, Month = today.Month, Limit = limit });
+            if (cat is not null)
+                db.Budgets.Add(new Budget { CategoryId = cat.Id, Year = today.Year, Month = today.Month, Limit = limit });
 
         db.SavingsGoals.AddRange(
             new SavingsGoal { Name = "Fondo de emergencia", TargetAmount = 10000, CurrentAmount = 6000, Deadline = today.AddMonths(12) },
             new SavingsGoal { Name = "Vacaciones", TargetAmount = 1800, CurrentAmount = 650, Deadline = today.AddMonths(6) });
 
         db.SaveChanges();
+        return true;
     }
 }
