@@ -1,50 +1,53 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Finanzas</title>
-  <!-- Tailwind CSS v4 (compilador en el navegador; para producción usar la CLI de Tailwind) -->
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <style type="text/tailwindcss">
-    @theme {
-      --color-brand-50: #eef3ff;
-      --color-brand-100: #dbe5ff;
-      --color-brand-200: #b7caf7;
-      --color-brand-300: #8eaaf0;
-      --color-brand-400: #5b83ea;
-      --color-brand-500: #2f5fe3;
-      --color-brand-600: #1349d8;
-      --color-brand-700: #0d3bb5;
-      --color-brand-800: #0b318f;
-      --color-brand-900: #0a2668;
-      --color-mint-300: #7fe3d6;
-      --color-mint-400: #3fd1c0;
-      --color-mint-500: #19b8a6;
-      --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
-    }
-    @layer components {
-      .card { @apply rounded-3xl bg-white p-6 shadow-xl shadow-brand-900/20; }
-      .card-title { @apply text-lg font-bold text-slate-900; }
-      .label { @apply text-xs font-medium text-slate-400; }
-      .eyebrow { @apply text-[11px] font-semibold uppercase tracking-wider text-slate-400; }
-      .field { @apply rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100; }
-      .btn-primary { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition bg-brand-600 text-white shadow-lg shadow-brand-600/30 hover:bg-brand-700; }
-      .btn-soft { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition bg-brand-50 text-brand-700 hover:bg-brand-100; }
-      .icon-btn { @apply rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700; }
-      .tab { @apply rounded-full px-4 py-2 text-sm font-semibold text-brand-100 transition hover:bg-white/10 hover:text-white; }
-      .tab.active { @apply bg-white text-brand-700 shadow-md; }
-      .view { @apply hidden; }
-      .view.active { @apply block; }
-      .track { @apply relative h-1.5 rounded-full bg-slate-200; }
-      .num { @apply tabular-nums; }
-    }
-  </style>
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="min-h-screen bg-brand-600 font-sans text-slate-800 antialiased">
-  <!-- Franja superior clara, como en el diseño -->
+  <!-- Franja superior, como en el diseño -->
   <div class="absolute inset-x-0 top-0 -z-0 h-40 bg-gradient-to-b from-brand-700 to-brand-600"></div>
 
+  <!-- ================= ACCESO ================= -->
+  <div id="authScreen" class="relative hidden min-h-screen items-center justify-center px-6 py-12">
+    <div class="grid w-full max-w-5xl items-center gap-12 lg:grid-cols-2">
+      <div class="text-white">
+        <svg class="size-12 text-mint-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/>
+        </svg>
+        <h1 class="mt-6 text-4xl font-extrabold leading-tight lg:text-5xl">Tus finanzas,<br>claras y bajo control</h1>
+        <p class="mt-4 max-w-md text-brand-100">Cuentas, movimientos, presupuestos y metas de ahorro en un solo sitio. Tus datos son solo tuyos.</p>
+      </div>
+
+      <div class="card mx-auto w-full max-w-md p-8">
+        <div class="flex rounded-xl bg-slate-100 p-1" id="authSwitch">
+          <button type="button" data-mode="login" class="flex-1 cursor-pointer rounded-lg py-2 text-sm font-semibold">Iniciar sesión</button>
+          <button type="button" data-mode="register" class="flex-1 cursor-pointer rounded-lg py-2 text-sm font-semibold">Crear cuenta</button>
+        </div>
+
+        <form id="authForm" class="mt-6 space-y-4">
+          <div>
+            <label for="authEmail" class="label">Email</label>
+            <input id="authEmail" name="email" type="email" autocomplete="email" required class="field mt-1 w-full">
+          </div>
+          <div>
+            <label for="authPassword" class="label">Contraseña</label>
+            <input id="authPassword" name="password" type="password" autocomplete="current-password" required minlength="8" class="field mt-1 w-full">
+            <p id="passwordHint" class="mt-1.5 hidden text-xs text-slate-400">Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.</p>
+          </div>
+          <label id="demoOption" class="hidden items-center gap-2 text-sm text-slate-600">
+            <input type="checkbox" name="demoData" checked class="size-4 accent-brand-600"> Empezar con datos de ejemplo
+          </label>
+          <p id="authError" class="hidden rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert"></p>
+          <button id="authSubmit" class="btn-primary w-full">Entrar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="hidden">
   <header class="relative mx-auto flex max-w-7xl flex-wrap items-center gap-6 px-6 pt-8">
     <div class="flex items-center gap-3">
       <svg class="size-9 text-mint-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
@@ -69,6 +72,11 @@
       <button id="prevMonth" class="grid size-8 place-items-center rounded-full hover:bg-white/15" aria-label="Mes anterior">‹</button>
       <span id="monthLabel" class="min-w-36 text-center text-sm font-semibold"></span>
       <button id="nextMonth" class="grid size-8 place-items-center rounded-full hover:bg-white/15" aria-label="Mes siguiente">›</button>
+    </div>
+
+    <div class="flex items-center gap-3 text-sm text-brand-100">
+      <span id="userEmail" class="hidden max-w-48 truncate sm:inline"></span>
+      <button id="logoutBtn" class="cursor-pointer rounded-full bg-white/10 px-4 py-2 font-semibold text-white hover:bg-white/20">Salir</button>
     </div>
   </header>
 
@@ -263,6 +271,7 @@
       <div class="card"><div id="catList" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div></div>
     </section>
   </main>
+  </div>
 
   <div id="toast" role="status" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-medium text-white opacity-0 shadow-2xl transition"></div>
   <script src="app.js"></script>

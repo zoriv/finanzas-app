@@ -5,10 +5,38 @@
     <ProjectReference Include="..\Finanzas.Infrastructure\Finanzas.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="9.0.23" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <RepoRoot>$(MSBuildThisFileDirectory)..\..\</RepoRoot>
+    <TailwindOutput>wwwroot\css\app.css</TailwindOutput>
   </PropertyGroup>
+
+  <!--
+    Compila Tailwind antes de cada build cuando cambian los estilos, el HTML o el JS.
+    Requiere Node.js. En Docker el CSS se compila en una etapa aparte y se pasa -p:SkipTailwind=true.
+  -->
+  <Target Name="TailwindInstall" Condition="'$(SkipTailwind)' != 'true' And !Exists('$(RepoRoot)node_modules\.bin')">
+    <Exec Command="npm ci" WorkingDirectory="$(RepoRoot)" />
+  </Target>
+
+  <Target Name="TailwindBuild" BeforeTargets="BeforeBuild" DependsOnTargets="TailwindInstall"
+          Condition="'$(SkipTailwind)' != 'true'"
+          Inputs="Styles\app.css;@(None->WithMetadataValue('Extension','.html'));wwwroot\app.js;wwwroot\index.html"
+          Outputs="$(TailwindOutput)">
+    <Exec Command="npm run build:css" WorkingDirectory="$(RepoRoot)" />
+    <ItemGroup>
+      <Content Include="$(TailwindOutput)" Condition="!Exists('$(TailwindOutput)')" />
+    </ItemGroup>
+  </Target>
 
 </Project>

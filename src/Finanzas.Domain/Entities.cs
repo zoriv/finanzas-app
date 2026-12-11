@@ -1,4 +1,4 @@
-namespace Finanzas.Domain;
+﻿namespace Finanzas.Domain;
 
 public enum AccountType { Corriente, Ahorro, Efectivo, TarjetaCredito, Inversion }
 
@@ -6,8 +6,15 @@ public enum CategoryKind { Ingreso, Gasto }
 
 public enum TransactionType { Ingreso, Gasto, Transferencia }
 
-public class Account
+/// <summary>Entidad que pertenece a un usuario. La infraestructura rellena y filtra <see cref="UserId"/>.</summary>
+public interface IUserOwned
 {
+    string UserId { get; set; }
+}
+
+public class Account : IUserOwned
+{
+    public string UserId { get; set; } = "";
     public int Id { get; set; }
     public required string Name { get; set; }
     public AccountType Type { get; set; }
@@ -17,8 +24,9 @@ public class Account
     public bool Archived { get; set; }
 }
 
-public class Category
+public class Category : IUserOwned
 {
+    public string UserId { get; set; } = "";
     public int Id { get; set; }
     public required string Name { get; set; }
     public CategoryKind Kind { get; set; }
@@ -45,8 +53,9 @@ public class Transaction
     public string Description { get; set; } = "";
 }
 
-public class Budget
+public class Budget : IUserOwned
 {
+    public string UserId { get; set; } = "";
     public int Id { get; set; }
     public int CategoryId { get; set; }
     public Category? Category { get; set; }
@@ -55,8 +64,9 @@ public class Budget
     public decimal Limit { get; set; }
 }
 
-public class SavingsGoal
+public class SavingsGoal : IUserOwned
 {
+    public string UserId { get; set; } = "";
     public int Id { get; set; }
     public required string Name { get; set; }
     public decimal TargetAmount { get; set; }

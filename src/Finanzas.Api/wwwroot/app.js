@@ -22,6 +22,8 @@ async function api(path, options = {}) {
     headers: { "Content-Type": "application/json" }, ...options,
     body: options.body ? JSON.stringify(options.body) : undefined
   });
+  if (res.status === 401) { showAuth(); throw new Error("Tu sesión ha caducado. Vuelve a iniciar sesión."); }
+  if (res.status === 429) throw new Error("Demasiadas peticiones. Espera un momento.");
   if (!res.ok) {
     let msg = `Error ${res.status}`;
     try { const p = await res.json(); msg = Object.values(p.errors ?? {}).flat().join(" ") || p.title || msg; } catch { }
@@ -483,5 +485,96 @@ $("#catList").onclick = guard(async e => {
   }
 });
 
-setTxType("Gasto");
-refresh();
+// ================= ACCESO =================
+const IDENTITY_ERRORS = {
+  DuplicateUserName: "Ya existe una cuenta con ese email.",
+  DuplicateEmail: "Ya existe una cuenta con ese email.",
+  InvalidEmail: "El email no es válido.",
+  InvalidUserName: "El email no es válido.",
+  PasswordTooShort: "La contraseña debe tener al menos 8 caracteres.",
+  PasswordRequiresNonAlphanumeric: "La contraseña necesita al menos un símbolo (!, @, #…).",
+  PasswordRequiresDigit: "La contraseña necesita al menos un número.",
+  PasswordRequiresUpper: "La contraseña necesita al menos una mayúscula.",
+  PasswordRequiresLower: "La contraseña necesita al menos una minúscula.",
+  PasswordRequiresUniqueChars: "La contraseña necesita más caracteres distintos."
+};
+let authMode = "login";
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const register = mode === "register";
+  $$("#authSwitch [data-mode]").forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle("bg-white", on); b.classList.toggle("text-brand-700", on); b.classList.toggle("shadow", on);
+    b.classList.toggle("text-slate-500", !on);
+  });
+  $("#authSubmit").textContent = register ? "Crear cuenta" : "Entrar";
+  $("#authPassword").autocomplete = register ? "new-password" : "current-password";
+  $("#passwordHint").classList.toggle("hidden", !register);
+  $("#demoOption").classList.toggle("hidden", !register);
+  $("#demoOption").classList.toggle("flex", register);
+  $("#authError").classList.add("hidden");
+}
+$$("#authSwitch [data-mode]").forEach(b => b.onclick = () => setAuthMode(b.dataset.mode));
+
+function showAuth() {
+  $("#appShell").classList.add("hidden");
+  $("#authScreen").classList.remove("hidden");
+  $("#authScreen").classList.add("flex");
+  $("#authEmail").focus();
+}
+
+function showApp(email) {
+  $("#authScreen").classList.add("hidden");
+  $("#authScreen").classList.remove("flex");
+  $("#appShell").classList.remove("hidden");
+  $("#userEmail").textContent = email ?? "";
+  show("dashboard");
+}
+
+async function authPost(path, body) {
+  const res = await fetch("/api/auth" + path, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+  });
+  if (res.ok) return;
+  if (res.status === 429) throw new Error("Demasiados intentos. Espera un minuto y vuelve a probar.");
+  let p = {};
+  try { p = await res.json(); } catch { }
+  if (p.errors) throw new Error(Object.entries(p.errors).map(([k, v]) => IDENTITY_ERRORS[k] ?? v.join(" ")).join(" "));
+  if (p.detail === "LockedOut") throw new Error("Cuenta bloqueada temporalmente por demasiados intentos. Prueba en 15 minutos.");
+  throw new Error(res.status === 401 ? "Email o contraseña incorrectos." : `Error ${res.status}`);
+}
+
+$("#authForm").onsubmit = async e => {
+  e.preventDefault();
+  const email = $("#authEmail").value.trim(), password = $("#authPassword").value;
+  const demoData = e.target.demoData.checked;
+  const btn = $("#authSubmit"), err = $("#authError");
+  btn.disabled = true; err.classList.add("hidden");
+  try {
+    if (authMode === "register") await authPost("/register", { email, password });
+    await authPost("/login?useCookies=true", { email, password });
+    if (authMode === "register") await api("/onboarding", { method: "POST", body: { demoData } });
+    e.target.reset(); setAuthMode("login");
+    showApp(email);
+  } catch (ex) {
+    err.textContent = ex.message; err.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+$("#logoutBtn").onclick = async () => {
+  await fetch("/api/auth/logout", { method: "POST" });
+  showAuth();
+};
+
+async function boot() {
+  setTxType("Gasto");
+  setAuthMode("login");
+  const res = await fetch("/api/me");
+  if (res.ok) showApp((await res.json()).email);
+  else showAuth();
+}
+
+boot();

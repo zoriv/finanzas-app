@@ -485,3 +485,10 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Generados
+node_modules/
+src/Finanzas.Api/wwwroot/css/app.css
+.env
+
+*.local.txt
