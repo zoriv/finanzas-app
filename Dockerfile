@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- 1. Estilos: compila Tailwind ----------
-FROM node:22-alpine AS css
+FROM node:25-alpine AS css
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
