@@ -138,7 +138,8 @@ api.MapDashboard()
    .MapRules()
    .MapImport()
    .MapReports()
-   .MapPrivacy();
+   .MapPrivacy()
+   .MapActivity();
 
 if (openApiEnabled)
     app.MapOpenApi(); // GET /openapi/v1.json

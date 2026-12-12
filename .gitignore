@@ -492,3 +492,6 @@ src/Finanzas.Api/wwwroot/css/app.css
 .env
 
 *.local.txt
+
+# Copias de seguridad de la base de datos (tools/copia-seguridad.ps1 y el servicio backup de Docker)
+backups/

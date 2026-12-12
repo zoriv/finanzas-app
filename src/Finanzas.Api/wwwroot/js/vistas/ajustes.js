@@ -1,17 +1,20 @@
-// Vista "Ajustes": cambio de contraseña, exportación de datos (RGPD) y borrado de la cuenta.
+// Vista "Ajustes": contraseña, verificación en dos pasos, exportación de datos (RGPD), borrado de la cuenta
+// y registro de actividad.
 import { api, ErrorApi } from "../nucleo/api.js";
 import { $ } from "../nucleo/dom.js";
 import { avisar, protegido } from "../nucleo/notificaciones.js";
 import { mensajeIdentity, mostrarAcceso } from "./acceso.js";
+import * as actividad from "./actividad.js";
 import * as dosPasos from "./dosPasos.js";
 
-/** Lo único que se consulta al entrar es el estado de la verificación en dos pasos. */
+/** Al entrar se consultan el estado de la verificación en dos pasos y la actividad reciente. */
 export async function cargar() {
-  await dosPasos.cargar();
+  await Promise.all([dosPasos.cargar(), actividad.cargar()]);
 }
 
 export function iniciar() {
   dosPasos.iniciar();
+  actividad.iniciar();
 
   // Identity expone el cambio de contraseña en POST /api/auth/manage/info con oldPassword y newPassword.
   $("#passwordForm").addEventListener("submit", protegido(async (e) => {

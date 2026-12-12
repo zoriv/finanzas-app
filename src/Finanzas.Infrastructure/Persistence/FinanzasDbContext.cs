@@ -1,4 +1,5 @@
 using Finanzas.Domain;
+using Finanzas.Infrastructure.Auditing;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -35,6 +36,10 @@ public class FinanzasDbContext(DbContextOptions<FinanzasDbContext> options, ICur
     public DbSet<SavingsGoal> SavingsGoals => Set<SavingsGoal>();
     public DbSet<RecurringTransaction> RecurringTransactions => Set<RecurringTransaction>();
     public DbSet<CategoryRule> CategoryRules => Set<CategoryRule>();
+    public DbSet<AuditEntry> AuditLog => Set<AuditEntry>();
+
+    /// <summary>Evita que el guardado de las propias entradas de auditoría vuelva a auditarse.</summary>
+    private bool _savingAudit;
 
     protected override void ConfigureConventions(ModelConfigurationBuilder c)
     {
@@ -55,6 +60,7 @@ public class FinanzasDbContext(DbContextOptions<FinanzasDbContext> options, ICur
         b.Entity<SavingsGoal>().HasQueryFilter(x => x.UserId == CurrentUserId);
         b.Entity<RecurringTransaction>().HasQueryFilter(x => x.UserId == CurrentUserId);
         b.Entity<CategoryRule>().HasQueryFilter(x => x.UserId == CurrentUserId);
+        b.Entity<AuditEntry>().HasQueryFilter(x => x.UserId == CurrentUserId);
         // Un movimiento pertenece al dueño de su cuenta de origen.
         b.Entity<Transaction>().HasQueryFilter(x => x.Account!.UserId == CurrentUserId);
     }
@@ -62,14 +68,54 @@ public class FinanzasDbContext(DbContextOptions<FinanzasDbContext> options, ICur
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         StampOwner();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        if (_savingAudit) return base.SaveChanges(acceptAllChangesOnSuccess);
+
+        var pending = AuditTrail.Capture(ChangeTracker, OwnerOfAccount);
+        var count = base.SaveChanges(acceptAllChangesOnSuccess);
+        if (pending.Count == 0) return count;
+
+        AuditLog.AddRange(AuditTrail.Build(pending, DateTime.UtcNow, automatic: CurrentUserId is null));
+        try { _savingAudit = true; base.SaveChanges(true); }
+        catch (DbUpdateException) { DiscardPendingAudit(); }
+        finally { _savingAudit = false; }
+        return count;
     }
 
-    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         StampOwner();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        if (_savingAudit) return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+
+        // Registro de actividad en dos guardados: los registros nuevos no tienen Id hasta guardarse. No se envuelven en
+        // una transacción porque la estrategia de reintentos de MySQL no admite transacciones manuales; a cambio, cada
+        // guardado se reintenta solo ante fallos transitorios. Si el del registro falla, el cambio del usuario ya está
+        // hecho: no se le muestra un error por ello y esas entradas se descartan (si se quedaran pendientes, un fallo
+        // permanente bloquearía todos los guardados siguientes).
+        var pending = AuditTrail.Capture(ChangeTracker, OwnerOfAccount);
+        var count = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        if (pending.Count == 0) return count;
+
+        AuditLog.AddRange(AuditTrail.Build(pending, DateTime.UtcNow, automatic: CurrentUserId is null));
+        try { _savingAudit = true; await base.SaveChangesAsync(true, cancellationToken); }
+        catch (DbUpdateException) { DiscardPendingAudit(); }
+        finally { _savingAudit = false; }
+        return count;
     }
+
+    /// <summary>Quita del contexto las entradas de actividad que no se han podido guardar.</summary>
+    private void DiscardPendingAudit()
+    {
+        foreach (var e in ChangeTracker.Entries<AuditEntry>().Where(e => e.State == EntityState.Added).ToList())
+            e.State = EntityState.Detached;
+    }
+
+    /// <summary>
+    /// Propietario de una cuenta, para auditar los movimientos (que no guardan el usuario). Con sesión es siempre el
+    /// usuario actual, porque los filtros no le dejan tocar cuentas ajenas; sin sesión (procesos automáticos) se busca.
+    /// </summary>
+    private string? OwnerOfAccount(int accountId) =>
+        CurrentUserId ?? Accounts.Local.FirstOrDefault(a => a.Id == accountId)?.UserId
+            ?? Accounts.IgnoreQueryFilters().AsNoTracking().Where(a => a.Id == accountId).Select(a => a.UserId).FirstOrDefault();
 
     /// <summary>
     /// Asigna el usuario actual como propietario de las entidades nuevas que no lo tengan, e impide cambiar el

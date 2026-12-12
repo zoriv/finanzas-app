@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [1.4.0] — 2026-12-12
+
+### Añadido
+- **Paginación por cursor de movimientos** (`GET /api/transactions/page`): páginas de 50 con botón «Cargar más»,
+  sin repetir ni saltar movimientos aunque se añadan otros mientras se pagina, y un resumen del filtro
+  (número de movimientos, ingresos y gastos de todas las páginas).
+- **Registro de actividad** (`GET /api/activity` y tarjeta en Ajustes): qué se creó, modificó o borró y cuándo,
+  con los campos cambiados («Importe: 10,00 € → 12,50 €»). Marca lo que hacen los procesos automáticos (series
+  recurrentes) y resume los cambios masivos (importaciones, datos de ejemplo). Se incluye en la exportación RGPD.
+- **Copias de seguridad automáticas**: servicio `backup` en Docker Compose (diaria, 30 días de retención) y
+  `tools/copia-seguridad.ps1` para Windows/XAMPP, con restauración.
+
 ## [1.3.0] — 2026-12-11
 
 ### Añadido

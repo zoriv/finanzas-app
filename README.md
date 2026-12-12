@@ -18,6 +18,8 @@ Aplicación web de finanzas personales multiusuario hecha en **C# / .NET 10**, c
 - **App instalable (PWA)**: se instala en el móvil o el escritorio con el icono de Zoriv y abre la interfaz sin conexión (los datos financieros nunca se guardan en caché).
 - **Modo oscuro**: claro, oscuro o según el sistema, con el botón ◐ de la cabecera.
 - **Verificación en dos pasos**: en Ajustes, con cualquier app de autenticación (TOTP) y 10 códigos de recuperación.
+- **Registro de actividad**: en Ajustes, todo lo creado, cambiado o borrado, con el detalle de cada cambio.
+- **Copias de seguridad**: diarias con Docker o con `tools/copia-seguridad.ps1` en Windows. Ver [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md#copias-de-seguridad).
 
 - **Cuentas de usuario**: registro, inicio de sesión con cookie segura y bloqueo tras 5 intentos fallidos. Cada usuario solo ve sus datos.
 - **Resumen**: patrimonio neto y su evolución, ingresos frente a gastos, gasto de los últimos 7 días, gasto por categoría, presupuestos, próximos cargos recurrentes y últimos movimientos.

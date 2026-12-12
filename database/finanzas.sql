@@ -762,5 +762,59 @@ DELIMITER ;
 CALL MigrationsScript();
 DROP PROCEDURE MigrationsScript;
 
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261212122930_RegistroActividad') THEN
+
+    CREATE TABLE `audit_log` (
+        `Id` bigint NOT NULL AUTO_INCREMENT,
+        `UserId` varchar(255) CHARACTER SET utf8mb4 NOT NULL,
+        `At` datetime(6) NOT NULL,
+        `Action` varchar(20) CHARACTER SET utf8mb4 NOT NULL,
+        `EntityType` varchar(40) CHARACTER SET utf8mb4 NOT NULL,
+        `EntityId` int NULL,
+        `Summary` varchar(500) CHARACTER SET utf8mb4 NOT NULL,
+        `Automatic` tinyint(1) NOT NULL,
+        CONSTRAINT `PK_audit_log` PRIMARY KEY (`Id`),
+        CONSTRAINT `FK_audit_log_AspNetUsers_UserId` FOREIGN KEY (`UserId`) REFERENCES `AspNetUsers` (`Id`) ON DELETE CASCADE
+    ) CHARACTER SET=utf8mb4;
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261212122930_RegistroActividad') THEN
+
+    CREATE INDEX `IX_audit_log_UserId` ON `audit_log` (`UserId`);
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261212122930_RegistroActividad') THEN
+
+    INSERT INTO `__EFMigrationsHistory` (`MigrationId`, `ProductVersion`)
+    VALUES ('20261212122930_RegistroActividad', '9.0.23');
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
 COMMIT;
 

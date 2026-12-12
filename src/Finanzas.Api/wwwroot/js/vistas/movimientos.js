@@ -9,9 +9,16 @@ import { graficoAcumulado } from "../componentes/graficos.js";
 import { listaMovimientos, marcarSegmento } from "../componentes/listas.js";
 import * as importar from "./importar.js";
 
-/** Últimos movimientos cargados, para rellenar el formulario al pulsar "editar" sin otra petición. */
+/** Movimientos mostrados (todas las páginas cargadas), para rellenar el formulario al pulsar "editar" sin otra petición. */
 let cache = [];
+/** Cursor de la página siguiente (null si no hay más) y filtro con el que se obtuvo. */
+let siguiente = null, consultaActual = "";
+/** Número de la última carga: si llegan respuestas desordenadas (búsqueda rápida), se descartan las antiguas. */
+let peticion = 0;
 let temporizadorBusqueda;
+
+/** Movimientos por página. 50 llenan la pantalla de sobra y la respuesta sigue siendo pequeña. */
+const TAMANO_PAGINA = 50;
 
 const form = () => $("#txForm");
 
@@ -20,15 +27,47 @@ export async function cargar() {
   importar.rellenarCuentas();
   if (!form().date.value) form().date.value = hoyIso();
 
-  const consulta = parametrosFiltro();
+  const consulta = parametrosFiltro(), estaPeticion = ++peticion;
   $("#exportCsv").href = `/api/transactions/export.csv${consulta ? `?${consulta}` : ""}`;
-  const [movimientos, gasto] = await Promise.all([
-    api(`/transactions${consulta ? `?${consulta}` : ""}`),
+  const [pagina, gasto] = await Promise.all([
+    pedirPagina(consulta, null),
     api(`/spending/monthly?year=${estado.anio}&month=${estado.mes}`),
   ]);
-  cache = movimientos;
-  $("#txList").innerHTML = listaMovimientos(cache, true);
+  if (estaPeticion !== peticion) return; // ya hay una carga más reciente en marcha
+  consultaActual = consulta;
+  cache = pagina.items;
+  pintarPagina(pagina);
   pintarAcumulado(gasto);
+}
+
+/** GET /api/transactions/page con los filtros y el cursor indicados. */
+function pedirPagina(consulta, cursor) {
+  const p = new URLSearchParams(consulta);
+  p.set("size", TAMANO_PAGINA);
+  if (cursor) p.set("cursor", cursor);
+  return api(`/transactions/page?${p}`);
+}
+
+/** Pinta la lista con todo lo cargado, el resumen del filtro y el botón "Cargar más". */
+function pintarPagina(pagina) {
+  siguiente = pagina.nextCursor;
+  $("#txList").innerHTML = listaMovimientos(cache, true);
+  const n = pagina.total;
+  $("#txSummary").textContent = n === 0 ? "" :
+    `${n} ${n === 1 ? "movimiento" : "movimientos"} · ingresos ${dinero(pagina.totalIncome)} · gastos ${dinero(pagina.totalExpenses)}` +
+    (n > cache.length ? ` · mostrando ${cache.length}` : "");
+  $("#txMore").classList.toggle("hidden", !siguiente);
+  $("#txMore").textContent = `Cargar más (${Math.min(TAMANO_PAGINA, n - cache.length)} de ${n - cache.length} restantes)`;
+}
+
+/** Añade la página siguiente a la lista. */
+async function cargarMas() {
+  if (!siguiente) return;
+  const estaPeticion = peticion;
+  const pagina = await pedirPagina(consultaActual, siguiente);
+  if (estaPeticion !== peticion) return; // los filtros cambiaron mientras tanto
+  cache = cache.concat(pagina.items);
+  pintarPagina(pagina);
 }
 
 /** Tarjeta de gasto acumulado del mes seleccionado, con el presupuesto total y la proyección a fin de mes. */
@@ -125,6 +164,7 @@ export function iniciar() {
     temporizadorBusqueda = setTimeout(protegido(cargar), 250);
   });
   ["#fAccount", "#fCategory", "#fMonth"].forEach((s) => $(s).addEventListener("change", protegido(cargar)));
+  $("#txMore").addEventListener("click", protegido(cargarMas));
 
   form().addEventListener("submit", protegido(async (e) => {
     e.preventDefault();

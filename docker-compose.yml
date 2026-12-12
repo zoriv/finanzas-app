@@ -39,6 +39,39 @@ services:
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
 
+  # Copia de seguridad diaria de la base de datos en ./backups (fase 2.3 del planning).
+  # Hace un volcado al arrancar y luego cada 24 h; borra las copias de más de BACKUP_DAYS días (30 por defecto).
+  # Ojo: ./backups está en el mismo servidor. Sincronízalo fuera (rclone, S3, otro equipo) para sobrevivir a un desastre.
+  # Restaurar: gunzip -c backups/FICHERO.sql.gz | docker compose exec -T db mariadb -u root -p"$DB_ROOT_PASSWORD" finanzas
+  backup:
+    image: mariadb:11.4
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MYSQL_PWD: ${DB_ROOT_PASSWORD}   # mariadb-dump la lee del entorno: no aparece en la lista de procesos
+      BACKUP_DAYS: ${BACKUP_DAYS:-30}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        # pipefail: si mariadb-dump falla, la tubería falla aunque gzip termine bien (sin esto se guardaría
+        # una copia vacía o a medias como si fuera buena).
+        set -o pipefail
+        while true; do
+          f=/backups/finanzas-$$(date +%Y%m%d-%H%M%S).sql.gz
+          # --single-transaction: copia coherente sin bloquear las tablas mientras la app sigue funcionando.
+          if mariadb-dump -h db -u root --single-transaction --routines --triggers finanzas | gzip > "$$f.tmp"; then
+            mv "$$f.tmp" "$$f" && echo "Copia creada: $$f"
+          else
+            rm -f "$$f.tmp"; echo "ERROR: la copia ha fallado" >&2
+          fi
+          find /backups -name 'finanzas-*.sql.gz' -mtime +$$BACKUP_DAYS -delete
+          sleep 86400
+        done
+
   phpmyadmin:
     image: phpmyadmin:5
     profiles: ["admin"] # no arranca salvo con --profile admin

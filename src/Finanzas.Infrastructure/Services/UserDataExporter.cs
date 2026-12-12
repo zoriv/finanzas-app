@@ -15,7 +15,8 @@ public sealed record UserDataExport(
     object Budgets,
     object SavingsGoals,
     object RecurringTransactions,
-    object CategoryRules);
+    object CategoryRules,
+    object ActivityLog);
 
 /// <summary>Genera la exportación de datos del usuario de la sesión.</summary>
 public sealed class UserDataExporter(FinanzasDbContext db)
@@ -45,5 +46,7 @@ public sealed class UserDataExporter(FinanzasDbContext db)
             .Select(x => new { x.Id, x.Description, x.Type, x.Amount, x.Frequency, x.StartDate, x.EndDate, x.NextDate, x.Active, x.AccountId, x.TargetAccountId, x.CategoryId })
             .ToListAsync(ct),
         await db.CategoryRules.AsNoTracking().OrderBy(x => x.Priority)
-            .Select(x => new { x.Id, x.Pattern, x.MatchType, x.CategoryId, x.Priority, x.Enabled }).ToListAsync(ct));
+            .Select(x => new { x.Id, x.Pattern, x.MatchType, x.CategoryId, x.Priority, x.Enabled }).ToListAsync(ct),
+        await db.AuditLog.AsNoTracking().OrderBy(x => x.At).ThenBy(x => x.Id)
+            .Select(x => new { x.At, x.Action, x.EntityType, x.EntityId, x.Summary, x.Automatic }).ToListAsync(ct));
 }

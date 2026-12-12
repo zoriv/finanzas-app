@@ -23,6 +23,9 @@ const TRAZOS = {
   restaurar: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   pausa: '<path d="M9 5v14M15 5v14"/>',
   reanudar: '<path d="M7 4l13 8-13 8z"/>',
+  crear: '<path d="M12 5v14M5 12h14"/>',
+  papelera: '<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   estrella: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
 };
 

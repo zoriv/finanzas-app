@@ -22,3 +22,14 @@ public record TransactionView(
     int Id, DateOnly Date, TransactionType Type, decimal Amount, string Description,
     int AccountId, string AccountName, int? TargetAccountId, string? TargetAccountName,
     int? CategoryId, string? CategoryName, string? CategoryColor, int? RecurringTransactionId);
+
+/// <summary>Una página de movimientos (GET /api/transactions/page).</summary>
+/// <param name="Items">Movimientos de esta página, del más reciente al más antiguo.</param>
+/// <param name="NextCursor">
+/// Cursor para pedir la página siguiente, o <c>null</c> si no hay más. Es opaco: se reenvía tal cual en <c>?cursor=</c>.
+/// </param>
+/// <param name="Total">Número de movimientos que cumplen los filtros (todas las páginas).</param>
+/// <param name="TotalIncome">Suma de ingresos que cumplen los filtros (todas las páginas).</param>
+/// <param name="TotalExpenses">Suma de gastos que cumplen los filtros (todas las páginas).</param>
+public record TransactionPage(
+    IReadOnlyList<TransactionView> Items, string? NextCursor, int Total, decimal TotalIncome, decimal TotalExpenses);

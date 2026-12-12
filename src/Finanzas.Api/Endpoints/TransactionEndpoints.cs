@@ -17,6 +17,39 @@ public static class TransactionEndpoints
         g.MapGet("/", async (FinanzasDbContext db, DateOnly? from, DateOnly? to, int? accountId, int? categoryId, string? q, int? limit) =>
             await Query(db, from, to, accountId, categoryId, q, Math.Clamp(limit ?? 500, 1, 5000)));
 
+        // Paginación por cursor ("keyset"): en lugar de saltar N filas (OFFSET, cada vez más lento y que repite o salta
+        // movimientos si se añade uno mientras se pagina), se piden los anteriores al último visto según (fecha, id).
+        g.MapGet("/page", async (FinanzasDbContext db, DateOnly? from, DateOnly? to, int? accountId, int? categoryId,
+            string? q, string? cursor, int? size) =>
+        {
+            var filtered = Filter(db, from, to, accountId, categoryId, q);
+            var pageSize = Math.Clamp(size ?? 50, 1, 200);
+
+            // Totales del filtro completo, no solo de la página, para el resumen sobre la lista.
+            var totals = await filtered.GroupBy(_ => 1).Select(x => new
+            {
+                Count = x.Count(),
+                Income = x.Where(t => t.Type == TransactionType.Ingreso).Sum(t => (decimal?)t.Amount) ?? 0,
+                Expenses = x.Where(t => t.Type == TransactionType.Gasto).Sum(t => (decimal?)t.Amount) ?? 0,
+            }).FirstOrDefaultAsync();
+
+            if (cursor is not null)
+            {
+                if (!TryParseCursor(cursor, out var cDate, out var cId)) return Invalid("El cursor de paginación no es válido.");
+                filtered = filtered.Where(t => t.Date < cDate || (t.Date == cDate && t.Id < cId));
+            }
+
+            // Se pide uno de más para saber si hay página siguiente sin otra consulta.
+            var rows = await filtered.OrderByDescending(t => t.Date).ThenByDescending(t => t.Id).Take(pageSize + 1).ToListAsync();
+            var hasMore = rows.Count > pageSize;
+            if (hasMore) rows.RemoveAt(rows.Count - 1);
+
+            return Results.Ok(new TransactionPage(
+                rows.Select(ToView).ToList(),
+                hasMore ? MakeCursor(rows[^1].Date, rows[^1].Id) : null,
+                totals?.Count ?? 0, totals?.Income ?? 0, totals?.Expenses ?? 0));
+        });
+
         g.MapGet("/export.csv", async (FinanzasDbContext db, DateOnly? from, DateOnly? to, int? accountId, int? categoryId, string? q) =>
         {
             var rows = await Query(db, from, to, accountId, categoryId, q, 100_000);
@@ -65,7 +98,31 @@ public static class TransactionEndpoints
 
     /// <summary>Movimientos del usuario actual (los filtros globales de EF ya limitan al usuario).</summary>
     public static async Task<List<TransactionView>> Query(
-        FinanzasDbContext db, DateOnly? from, DateOnly? to, int? accountId, int? categoryId, string? q, int limit)
+        FinanzasDbContext db, DateOnly? from, DateOnly? to, int? accountId, int? categoryId, string? q, int limit) =>
+        (await Filter(db, from, to, accountId, categoryId, q)
+            .OrderByDescending(t => t.Date).ThenByDescending(t => t.Id).Take(limit).ToListAsync())
+        .Select(ToView).ToList();
+
+    private static TransactionView ToView(Transaction t) => new(t.Id, t.Date, t.Type, t.Amount, t.Description,
+        t.AccountId, t.Account!.Name, t.TargetAccountId, t.TargetAccount?.Name,
+        t.CategoryId, t.Category?.Name, t.Category?.Color, t.RecurringTransactionId);
+
+    /// <summary>Cursor "AAAAMMDD-id" del último movimiento de una página.</summary>
+    public static string MakeCursor(DateOnly date, int id) => $"{date:yyyyMMdd}-{id}";
+
+    /// <summary>Interpreta un cursor de <see cref="MakeCursor"/>. Devuelve false si está mal formado.</summary>
+    public static bool TryParseCursor(string cursor, out DateOnly date, out int id)
+    {
+        date = default; id = 0;
+        var parts = cursor.Split('-');
+        return parts.Length == 2
+            && DateOnly.TryParseExact(parts[0], "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date)
+            && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out id) && id > 0;
+    }
+
+    /// <summary>Consulta filtrada (sin ordenar) de los movimientos del usuario, con cuenta, destino y categoría.</summary>
+    private static IQueryable<Transaction> Filter(
+        FinanzasDbContext db, DateOnly? from, DateOnly? to, int? accountId, int? categoryId, string? q)
     {
         var query = db.Transactions.AsNoTracking()
             .Include(t => t.Account).Include(t => t.TargetAccount).Include(t => t.Category)
@@ -79,12 +136,7 @@ public static class TransactionEndpoints
             var pattern = "%" + q.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
             query = query.Where(t => EF.Functions.Like(t.Description, pattern));
         }
-
-        return (await query.OrderByDescending(t => t.Date).ThenByDescending(t => t.Id).Take(limit).ToListAsync())
-            .Select(t => new TransactionView(t.Id, t.Date, t.Type, t.Amount, t.Description,
-                t.AccountId, t.Account!.Name, t.TargetAccountId, t.TargetAccount?.Name,
-                t.CategoryId, t.Category?.Name, t.Category?.Color, t.RecurringTransactionId))
-            .ToList();
+        return query;
     }
 
     /// <summary>

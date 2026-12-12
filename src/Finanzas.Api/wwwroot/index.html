@@ -249,7 +249,12 @@
           </label>
           <a id="exportCsv" class="btn-soft" href="#"><svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Exportar CSV</a>
         </div>
-        <div id="txList" class="mt-4"></div>
+        <!-- Resumen del filtro y paginación por cursor (js/vistas/movimientos.js) -->
+        <p id="txSummary" class="mt-4 text-xs text-slate-500"></p>
+        <div id="txList" class="mt-2"></div>
+        <div class="mt-4 text-center">
+          <button id="txMore" class="btn-soft hidden">Cargar más</button>
+        </div>
       </div>
 
       <!-- Importación de extractos bancarios (js/vistas/importar.js) -->
@@ -501,6 +506,21 @@
             <button class="inline-flex cursor-pointer items-center rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Borrar cuenta</button>
           </form>
         </div>
+      </div>
+
+      <!-- Registro de actividad (js/vistas/actividad.js) -->
+      <div class="card">
+        <h2 class="card-title">Actividad reciente</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-sm text-slate-500">Todo lo que se ha creado, cambiado o borrado en tu cuenta, incluido lo que hacen las series recurrentes.</p>
+          <select id="activityType" class="field" aria-label="Filtrar por tipo">
+            <option value="">Todo</option>
+            <option>Movimiento</option><option>Cuenta</option><option>Categoría</option><option>Presupuesto</option>
+            <option>Meta</option><option>Serie recurrente</option><option>Regla</option>
+          </select>
+        </div>
+        <ul id="activityList" class="mt-4 divide-y divide-slate-100"></ul>
+        <div class="mt-4 text-center"><button id="activityMore" class="btn-soft hidden">Ver más</button></div>
       </div>
     </section>
   </main>
