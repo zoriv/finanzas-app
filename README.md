@@ -6,7 +6,7 @@
 
 Aplicación web de finanzas personales multiusuario hecha en **C# / .NET 10**, con **MySQL/MariaDB** (gestionable con **phpMyAdmin**) e interfaz en **Tailwind CSS**.
 
-📋 **Planning:** [docs/ROADMAP.md](docs/ROADMAP.md) · 🏗️ **Arquitectura:** [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) · 🚀 **Despliegue:** [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) · 📝 **Cambios:** [CHANGELOG.md](CHANGELOG.md)
+**Planning:** [docs/ROADMAP.md](docs/ROADMAP.md) · **Arquitectura:** [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) · **Despliegue:** [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) 
 
 > **Marca:** la app se llama **Zoriv**. Los nombres internos (proyectos `Finanzas.*`, base de datos `finanzas`,
 > cookie `finanzas.auth`) se mantienen para no romper instalaciones ni sesiones existentes. Logotipo en
