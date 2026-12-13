@@ -21,7 +21,7 @@ function leerModo() {
 function aplicar(modo) {
   const oscuro = modo === "oscuro" || (modo === "sistema" && sistemaOscuro.matches);
   document.documentElement.classList.toggle("dark", oscuro);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", oscuro ? "#08102a" : "#0a24a8");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", oscuro ? "#08102a" : "#0b3d91");
   const boton = $("#themeBtn");
   if (boton) {
     boton.innerHTML = icono(ICONOS[modo], "size-4");

@@ -6,7 +6,7 @@
 // IMPORTANTE: las respuestas de /api/* NO se guardan nunca. Son datos financieros personales y no deben quedar en
 // el disco del dispositivo (ni mezclarse entre usuarios que compartan navegador).
 
-const CACHE = "zoriv-interfaz-v2";
+const CACHE = "zoriv-interfaz-v3";
 
 /** Archivos mínimos para que la interfaz arranque sin conexión. */
 const ESENCIALES = [

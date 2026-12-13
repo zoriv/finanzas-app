@@ -7,61 +7,73 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-brand-50: #eef3ff;
-  --color-brand-100: #dbe5ff;
-  --color-brand-200: #b7caf7;
-  --color-brand-300: #8eaaf0;
-  --color-brand-400: #5b83ea;
-  --color-brand-500: #2f5fe3;
-  --color-brand-600: #1349d8;
-  --color-brand-700: #0d3bb5;
-  --color-brand-800: #0b318f;
-  --color-brand-900: #0a2668;
+  /* Azul corporativo (estilo app bancaria): brand-600 es el color de la cabecera y de los botones principales. */
+  --color-brand-50: #eef3fb;
+  --color-brand-100: #d6e2f5;
+  --color-brand-200: #adc4ea;
+  --color-brand-300: #7d9fd9;
+  --color-brand-400: #4a76c2;
+  --color-brand-500: #2556a8;
+  --color-brand-600: #0b3d91;
+  --color-brand-700: #083174;
+  --color-brand-800: #072a66;
+  --color-brand-900: #051d47;
   --color-mint-300: #7fe3d6;
   --color-mint-400: #3fd1c0;
   --color-mint-500: #19b8a6;
-  /* Estilo plano (tipo webs de ~2016, Material Design / Bootstrap 3): tipografía Roboto/Segoe y esquinas casi rectas. Tailwind 4 calcula
-     rounded-lg, rounded-xl… a partir de estas variables, así que cambiarlas aquí cuadra toda la interfaz. */
-  --font-sans: Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
-  --radius-xl: 4px;
-  --radius-2xl: 5px;
-  --radius-3xl: 6px;
+  /* Estilo app bancaria: tipografía geométrica en negrita para títulos y esquinas suaves. Tailwind 4 calcula
+     rounded-lg, rounded-xl… a partir de estas variables, así que cambiarlas aquí ajusta toda la interfaz.
+     Montserrat solo se usa si está instalada en el equipo; si no, Segoe UI / Roboto (no se descargan fuentes externas). */
+  --font-sans: Montserrat, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 14px;
+  --radius-3xl: 18px;
 }
 
 @layer components {
-  /* Tarjetas planas con la sombra suave de "elevación" de Material Design. */
-  .card { @apply rounded-sm bg-white p-6 shadow-[0_1px_3px_rgb(0_0_0/0.12),0_1px_2px_rgb(0_0_0/0.24)] dark:bg-slate-900 dark:shadow-[0_1px_3px_rgb(0_0_0/0.5)]; }
-  .card-title { @apply text-base font-medium text-slate-900 dark:text-slate-100; }
+  /* Tarjetas blancas con esquinas suaves y una sombra difusa, sobre el fondo gris claro de la página. */
+  .card { @apply rounded-xl bg-white p-6 shadow-[0_2px_12px_rgb(15_23_42/0.08)] dark:bg-slate-900 dark:shadow-[0_1px_3px_rgb(0_0_0/0.5)]; }
+  .card-title { @apply text-base font-bold text-slate-900 dark:text-slate-100; }
+  /* Cabecera azul con el borde inferior curvo, como en las apps de banca. */
+  .band { @apply bg-brand-600 pb-10; border-radius: 0 0 50% 50% / 0 0 40px 40px; }
+  /* Tarjeta destacada en azul oscuro (saldo del mes), al estilo de una tarjeta bancaria. */
+  .bank-card { @apply rounded-2xl bg-brand-700 p-6 text-white shadow-[0_8px_24px_rgb(11_61_145/0.35)]; }
+  /* Accesos rápidos: icono de línea dentro de un círculo con borde azul. */
+  .shortcut { @apply flex cursor-pointer flex-col items-center gap-2 text-xs font-semibold text-slate-600 transition hover:text-brand-600; }
+  .shortcut-icon { @apply grid size-14 place-items-center rounded-full border-2 border-brand-600 text-brand-600 transition; }
+  .shortcut:hover .shortcut-icon { @apply bg-brand-600 text-white; }
+  /* Botón flotante "+" para añadir un movimiento. */
+  .fab { @apply fixed right-6 bottom-6 z-20 grid size-14 cursor-pointer place-items-center rounded-xl bg-brand-600 text-white shadow-[0_6px_18px_rgb(11_61_145/0.4)] transition hover:bg-brand-700; }
   .label { @apply text-xs font-medium text-slate-500; }
   .eyebrow { @apply text-[11px] font-medium uppercase tracking-wider text-slate-500; }
   /* Campos con borde fino; al enfocar, el borde se vuelve azul (sin brillo). */
-  .field { @apply rounded-sm border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-brand-600 focus:shadow-[inset_0_-1px_0_var(--color-brand-600)] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-brand-400; }
-  /* Botones planos en mayúsculas con sombra de elevación que crece al pasar el ratón. */
-  .btn-primary { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm bg-brand-600 px-4 py-2 text-sm font-medium uppercase tracking-wide text-white shadow-[0_2px_2px_rgb(0_0_0/0.14),0_1px_5px_rgb(0_0_0/0.12)] transition hover:bg-brand-700 hover:shadow-[0_3px_6px_rgb(0_0_0/0.2)] disabled:cursor-wait disabled:opacity-60; }
-  .btn-soft { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm bg-transparent px-4 py-2 text-sm font-medium uppercase tracking-wide text-brand-700 ring-1 ring-brand-200 transition hover:bg-brand-50 dark:text-brand-200 dark:ring-brand-800 dark:hover:bg-brand-900/50; }
+  .field { @apply rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-brand-600 focus:shadow-[inset_0_-1px_0_var(--color-brand-600)] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-brand-400; }
+  /* Botones rectangulares con esquinas suaves, texto en mayúsculas y negrita, como en las apps de banca. */
+  .btn-primary { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-brand-600 px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-white shadow-[0_2px_6px_rgb(11_61_145/0.3)] transition hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60; }
+  .btn-soft { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-medium uppercase tracking-wide text-brand-700 ring-1 ring-brand-200 transition hover:bg-brand-50 dark:text-brand-200 dark:ring-brand-800 dark:hover:bg-brand-900/50; }
   .icon-btn { @apply inline-grid cursor-pointer place-items-center rounded-sm p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200; }
   /* Pestañas planas con la línea inferior de la pestaña activa, como las "tabs" de Material. */
   .tab { @apply cursor-pointer rounded-none border-b-2 border-transparent px-3.5 py-2.5 text-sm font-medium uppercase tracking-wide text-brand-100 transition hover:text-white; }
-  .tab.active { @apply border-mint-400 text-white; }
+  .tab.active { @apply border-white text-white; }
   .view { @apply hidden; }
   .view.active { @apply block; }
   .track { @apply relative h-1.5 rounded-none bg-slate-200 dark:bg-slate-700; }
   .num { @apply tabular-nums; }
 }
 
-/* ---------- Estilo plano (2016): píldoras → rectángulos ----------
-   rounded-full no usa variable, así que se cuadra aquí: botones de la cabecera y etiquetas pasan a esquinas de 2px.
-   Los puntos de color de las leyendas (size-2, size-2.5) y el mando de las barras (size-4) siguen siendo círculos. */
-.rounded-full:not([class*="size-2"]):not(.size-4) { border-radius: 2px; }
+/* ---------- Píldoras → rectángulos con esquinas suaves ----------
+   rounded-full no usa variable, así que se ajusta aquí: botones de la cabecera y etiquetas pasan a esquinas de 6px.
+   Los puntos de color de las leyendas (size-2, size-2.5), el mando de las barras (size-4) y los accesos rápidos siguen siendo círculos. */
+.rounded-full:not([class*="size-2"]):not(.size-4):not(.shortcut-icon) { border-radius: 6px; }
 /* Barra de pestañas plana: sin fondo de cápsula, solo una línea inferior. */
 #tabs { background: transparent; padding: 0; gap: 0; border-bottom: 1px solid rgb(255 255 255 / 0.15); backdrop-filter: none; box-shadow: none; }
-/* Títulos con el peso medio típico de la época, en lugar de extra negrita. */
-.font-extrabold { font-weight: 500; letter-spacing: -0.01em; }
-/* Botones de peligro planos con la misma elevación que .btn-primary. */
-button.bg-rose-600 { text-transform: uppercase; letter-spacing: 0.025em; font-weight: 500; box-shadow: 0 2px 2px rgb(0 0 0 / 0.14), 0 1px 5px rgb(0 0 0 / 0.12); }
+/* Títulos y cifras en negrita marcada, típica de las apps de banca. */
+.font-extrabold { font-weight: 800; letter-spacing: -0.01em; }
+/* Botones de peligro con el mismo aspecto que .btn-primary. */
+button.bg-rose-600 { text-transform: uppercase; letter-spacing: 0.025em; font-weight: 700; border-radius: 6px; }
 
 /* ---------- Modo oscuro para las utilidades usadas en las plantillas ----------
    Las vistas generan HTML con clases como bg-white o text-slate-800. En lugar de añadir "dark:" en cientos de
@@ -70,6 +82,11 @@ button.bg-rose-600 { text-transform: uppercase; letter-spacing: 0.025em; font-we
 .dark .from-brand-700 { --tw-gradient-from: #08102a; }
 .dark .to-brand-600 { --tw-gradient-to: #0b1530; }
 .dark .bg-brand-600 { background-color: #0b1530; }
+.dark .band { background-color: #0f2452; }
+.dark .bank-card { background-color: #13306b; box-shadow: none; }
+.dark .shortcut { color: var(--color-slate-300); }
+.dark .shortcut-icon { border-color: var(--color-brand-300); color: var(--color-brand-300); }
+.dark .fab { background-color: var(--color-brand-500); }
 
 .dark .bg-white { background-color: var(--color-slate-900); }
 .dark .bg-slate-50 { background-color: color-mix(in oklab, var(--color-slate-800) 70%, transparent); }
@@ -101,3 +118,5 @@ button.bg-rose-600 { text-transform: uppercase; letter-spacing: 0.025em; font-we
 
 /* Controles nativos (selector de fecha, barras de desplazamiento) en oscuro. */
 .dark { color-scheme: dark; }
+/* El botón flotante solo se ve con la sesión iniciada. */
+body:has(#appShell.hidden) .fab { display: none; }

@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [1.6.0] — 2026-12-13
+
+### Cambiado
+- **Nuevo estilo «Azul corporativo»**, al estilo de una app de banca: azul `#0b3d91`, fondo gris claro, cabecera azul
+  con el borde inferior curvo, tarjetas blancas con esquinas suaves y títulos en negrita.
+- El resumen del mes del panel se muestra como una tarjeta bancaria azul oscuro, y el acceso como una tarjeta azul
+  junto al formulario.
+
+### Añadido
+- Accesos rápidos en el panel (Movimientos, Cuentas, Presupuestos, Metas, Informes y Ajustes) con iconos de línea
+  dentro de un círculo.
+- Botón flotante «+» para ir a añadir un movimiento.
+
 ## [1.5.0] — 2026-12-13
 
 ### Añadido
