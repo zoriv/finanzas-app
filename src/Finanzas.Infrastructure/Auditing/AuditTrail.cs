@@ -38,6 +38,7 @@ public static class AuditTrail
         [typeof(SavingsGoal)] = ("Meta", "metas", true),
         [typeof(RecurringTransaction)] = ("Serie recurrente", "series recurrentes", true),
         [typeof(CategoryRule)] = ("Regla", "reglas", true),
+        [typeof(TransactionAttachment)] = ("Adjunto", "adjuntos", false),
     };
 
     /// <summary>Etiqueta en español de cada campo visible. Los que no están aquí no se registran.</summary>
@@ -144,6 +145,7 @@ public static class AuditTrail
         RecurringTransaction r => $"{Quote(r.Description, "Sin descripción")} ({Format("Amount", r.Amount)})",
         CategoryRule r => Quote(r.Pattern),
         Budget b => $"{b.Month:00}/{b.Year} ({Format("Limit", b.Limit)})",
+        TransactionAttachment a => Quote(a.FileName),
         _ => "",
     };
 

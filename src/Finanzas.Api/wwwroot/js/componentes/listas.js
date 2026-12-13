@@ -55,6 +55,8 @@ function filaMovimiento(t, conAcciones) {
     </div>
     <div class="num shrink-0 font-bold ${color}">${importeConSigno(t.type, t.amount)}</div>
     ${conAcciones ? `<div class="flex shrink-0">
+      <button class="icon-btn ${t.attachmentCount ? "!text-brand-600" : ""}" data-attach-tx="${t.id}" title="Tickets y facturas"
+        aria-label="Tickets y facturas (${t.attachmentCount})">${icono("adjunto", "size-4")}${t.attachmentCount ? `<span class="ml-0.5 text-xs font-semibold">${t.attachmentCount}</span>` : ""}</button>
       <button class="icon-btn" data-edit-tx="${t.id}" title="Editar" aria-label="Editar movimiento">${icono("editar", "size-4")}</button>
       <button class="icon-btn hover:!text-rose-600" data-del-tx="${t.id}" title="Eliminar" aria-label="Eliminar movimiento">${icono("cerrar", "size-4")}</button></div>` : ""}
   </div>`;

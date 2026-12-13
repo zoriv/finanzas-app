@@ -16,7 +16,8 @@ public sealed record UserDataExport(
     object SavingsGoals,
     object RecurringTransactions,
     object CategoryRules,
-    object ActivityLog);
+    object ActivityLog,
+    object Attachments);
 
 /// <summary>Genera la exportación de datos del usuario de la sesión.</summary>
 public sealed class UserDataExporter(FinanzasDbContext db)
@@ -48,5 +49,8 @@ public sealed class UserDataExporter(FinanzasDbContext db)
         await db.CategoryRules.AsNoTracking().OrderBy(x => x.Priority)
             .Select(x => new { x.Id, x.Pattern, x.MatchType, x.CategoryId, x.Priority, x.Enabled }).ToListAsync(ct),
         await db.AuditLog.AsNoTracking().OrderBy(x => x.At).ThenBy(x => x.Id)
-            .Select(x => new { x.At, x.Action, x.EntityType, x.EntityId, x.Summary, x.Automatic }).ToListAsync(ct));
+            .Select(x => new { x.At, x.Action, x.EntityType, x.EntityId, x.Summary, x.Automatic }).ToListAsync(ct),
+        // Solo los datos de los adjuntos; los archivos se descargan uno a uno desde cada movimiento.
+        await db.TransactionAttachments.AsNoTracking().OrderBy(x => x.Id)
+            .Select(x => new { x.Id, x.TransactionId, x.FileName, x.ContentType, x.Size, x.UploadedAt }).ToListAsync(ct));
 }

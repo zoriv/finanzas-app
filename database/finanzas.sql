@@ -816,5 +816,88 @@ DELIMITER ;
 CALL MigrationsScript();
 DROP PROCEDURE MigrationsScript;
 
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261213125806_Adjuntos') THEN
+
+    CREATE TABLE `transaction_attachments` (
+        `Id` int NOT NULL AUTO_INCREMENT,
+        `UserId` varchar(255) CHARACTER SET utf8mb4 NOT NULL,
+        `TransactionId` int NOT NULL,
+        `FileName` varchar(120) CHARACTER SET utf8mb4 NOT NULL,
+        `ContentType` varchar(50) CHARACTER SET utf8mb4 NOT NULL,
+        `Size` bigint NOT NULL,
+        `StoredName` varchar(60) CHARACTER SET utf8mb4 NOT NULL,
+        `UploadedAt` datetime(6) NOT NULL,
+        CONSTRAINT `PK_transaction_attachments` PRIMARY KEY (`Id`),
+        CONSTRAINT `FK_transaction_attachments_AspNetUsers_UserId` FOREIGN KEY (`UserId`) REFERENCES `AspNetUsers` (`Id`) ON DELETE CASCADE,
+        CONSTRAINT `FK_transaction_attachments_transactions_TransactionId` FOREIGN KEY (`TransactionId`) REFERENCES `transactions` (`Id`) ON DELETE CASCADE
+    ) CHARACTER SET=utf8mb4;
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261213125806_Adjuntos') THEN
+
+    CREATE UNIQUE INDEX `IX_transaction_attachments_StoredName` ON `transaction_attachments` (`StoredName`);
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261213125806_Adjuntos') THEN
+
+    CREATE INDEX `IX_transaction_attachments_TransactionId` ON `transaction_attachments` (`TransactionId`);
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261213125806_Adjuntos') THEN
+
+    CREATE INDEX `IX_transaction_attachments_UserId` ON `transaction_attachments` (`UserId`);
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
+DROP PROCEDURE IF EXISTS MigrationsScript;
+DELIMITER //
+CREATE PROCEDURE MigrationsScript()
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM `__EFMigrationsHistory` WHERE `MigrationId` = '20261213125806_Adjuntos') THEN
+
+    INSERT INTO `__EFMigrationsHistory` (`MigrationId`, `ProductVersion`)
+    VALUES ('20261213125806_Adjuntos', '9.0.23');
+
+    END IF;
+END //
+DELIMITER ;
+CALL MigrationsScript();
+DROP PROCEDURE MigrationsScript;
+
 COMMIT;
 

@@ -37,6 +37,7 @@ public class FinanzasDbContext(DbContextOptions<FinanzasDbContext> options, ICur
     public DbSet<RecurringTransaction> RecurringTransactions => Set<RecurringTransaction>();
     public DbSet<CategoryRule> CategoryRules => Set<CategoryRule>();
     public DbSet<AuditEntry> AuditLog => Set<AuditEntry>();
+    public DbSet<TransactionAttachment> TransactionAttachments => Set<TransactionAttachment>();
 
     /// <summary>Evita que el guardado de las propias entradas de auditoría vuelva a auditarse.</summary>
     private bool _savingAudit;
@@ -61,6 +62,7 @@ public class FinanzasDbContext(DbContextOptions<FinanzasDbContext> options, ICur
         b.Entity<RecurringTransaction>().HasQueryFilter(x => x.UserId == CurrentUserId);
         b.Entity<CategoryRule>().HasQueryFilter(x => x.UserId == CurrentUserId);
         b.Entity<AuditEntry>().HasQueryFilter(x => x.UserId == CurrentUserId);
+        b.Entity<TransactionAttachment>().HasQueryFilter(x => x.UserId == CurrentUserId);
         // Un movimiento pertenece al dueño de su cuenta de origen.
         b.Entity<Transaction>().HasQueryFilter(x => x.Account!.UserId == CurrentUserId);
     }

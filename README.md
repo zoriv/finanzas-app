@@ -19,6 +19,8 @@ Aplicación web de finanzas personales multiusuario hecha en **C# / .NET 10**, c
 - **Modo oscuro**: claro, oscuro o según el sistema, con el botón ◐ de la cabecera.
 - **Verificación en dos pasos**: en Ajustes, con cualquier app de autenticación (TOTP) y 10 códigos de recuperación.
 - **Registro de actividad**: en Ajustes, todo lo creado, cambiado o borrado, con el detalle de cada cambio.
+- **Recuperar la contraseña por email** y confirmación del email (SMTP; en desarrollo los correos se guardan como `.eml`).
+- **Tickets y facturas**: adjunta fotos o PDF a cada movimiento con el botón del clip.
 - **Copias de seguridad**: diarias con Docker o con `tools/copia-seguridad.ps1` en Windows. Ver [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md#copias-de-seguridad).
 
 - **Cuentas de usuario**: registro, inicio de sesión con cookie segura y bloqueo tras 5 intentos fallidos. Cada usuario solo ve sus datos.

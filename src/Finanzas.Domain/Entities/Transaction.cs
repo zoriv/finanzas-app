@@ -34,4 +34,7 @@ public class Transaction
 
     /// <summary>Movimiento recurrente que lo generó, si lo hay. Sirve para trazabilidad y para no duplicar.</summary>
     public int? RecurringTransactionId { get; set; }
+
+    /// <summary>Tickets y facturas adjuntos. Se borran (registro y archivo) al borrar el movimiento.</summary>
+    public List<TransactionAttachment> Attachments { get; set; } = [];
 }

@@ -11,6 +11,11 @@ let temporizador;
  */
 export function avisar(mensaje, esError = false) {
   const toast = $("#toast");
+  // Es un popover: volver a mostrarlo lo pone el último de la capa superior, encima de un diálogo abierto.
+  if (toast.showPopover) {
+    if (toast.matches(":popover-open")) toast.hidePopover();
+    toast.showPopover();
+  }
   toast.textContent = mensaje;
   toast.classList.toggle("bg-rose-600", esError);
   toast.classList.toggle("bg-slate-900", !esError);

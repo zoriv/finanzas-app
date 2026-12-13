@@ -495,3 +495,6 @@ src/Finanzas.Api/wwwroot/css/app.css
 
 # Copias de seguridad de la base de datos (tools/copia-seguridad.ps1 y el servicio backup de Docker)
 backups/
+
+# Datos locales de la app: correos de desarrollo (.eml) y adjuntos subidos
+App_Data/

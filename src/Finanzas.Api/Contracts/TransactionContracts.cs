@@ -18,10 +18,16 @@ public record TransactionInput(
 
 /// <summary>Movimiento con los nombres de cuenta y categoría ya resueltos, listo para mostrar.</summary>
 /// <param name="RecurringTransactionId">Serie recurrente que lo generó, si la hay.</param>
+/// <param name="AttachmentCount">Número de tickets o facturas adjuntos.</param>
 public record TransactionView(
     int Id, DateOnly Date, TransactionType Type, decimal Amount, string Description,
     int AccountId, string AccountName, int? TargetAccountId, string? TargetAccountName,
-    int? CategoryId, string? CategoryName, string? CategoryColor, int? RecurringTransactionId);
+    int? CategoryId, string? CategoryName, string? CategoryColor, int? RecurringTransactionId, int AttachmentCount = 0);
+
+/// <summary>Adjunto de un movimiento. El archivo se descarga en <c>GET /api/attachments/{Id}</c>.</summary>
+/// <param name="ContentType">Tipo detectado por el contenido: image/jpeg, image/png, image/webp o application/pdf.</param>
+/// <param name="Size">Tamaño en bytes.</param>
+public record AttachmentView(int Id, string FileName, string ContentType, long Size, DateTime UploadedAt);
 
 /// <summary>Una página de movimientos (GET /api/transactions/page).</summary>
 /// <param name="Items">Movimientos de esta página, del más reciente al más antiguo.</param>

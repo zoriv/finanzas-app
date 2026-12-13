@@ -3,6 +3,7 @@
 import { api, alNoAutorizado } from "../nucleo/api.js";
 import { $, $$ } from "../nucleo/dom.js";
 import { marcarSegmento } from "../componentes/listas.js";
+import { iniciarRecuperacion, mostrarPanel, procesarEnlace } from "./recuperar.js";
 
 /** Traducción de los códigos de error de Identity, que vienen en inglés. */
 const ERRORES_IDENTITY = {
@@ -19,6 +20,7 @@ const ERRORES_IDENTITY = {
   PasswordRequiresUniqueChars: "La contraseña necesita más caracteres distintos.",
   InvalidTwoFactorCode: "El código de verificación no es correcto.",
   RequiresTwoFactor: "Introduce el código de tu app de autenticación.",
+  InvalidToken: "El enlace no es válido o ha caducado. Pide uno nuevo desde «¿Has olvidado tu contraseña?».",
 };
 
 let modo = "login";
@@ -144,8 +146,22 @@ export async function iniciar(entrar) {
 
   $("#logoutBtn").addEventListener("click", async () => {
     await fetch("/api/auth/logout", { method: "POST" });
+    mostrarPanel("acceso");
     mostrarAcceso();
   });
+
+  iniciarRecuperacion();
+  // Si se pega el enlace en una pestaña con Zoriv ya abierto solo cambia el fragmento, sin recargar: se recarga a mano.
+  window.addEventListener("hashchange", () => {
+    if (/^#(confirmar|restablecer)\?/.test(location.hash)) location.reload();
+  });
+  // Enlaces de los correos (/#restablecer, /#confirmar). El de nueva contraseña se muestra aunque haya sesión.
+  if ((await procesarEnlace()) === "nueva") {
+    $("#appShell").classList.add("hidden");
+    $("#authScreen").classList.remove("hidden");
+    $("#authScreen").classList.add("flex");
+    return;
+  }
 
   const yo = await fetch("/api/me");
   if (yo.ok) mostrarAplicacion((await yo.json()).email);

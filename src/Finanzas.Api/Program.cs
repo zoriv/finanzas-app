@@ -26,6 +26,13 @@ builder.Services.AddDbContext<FinanzasDbContext>(o =>
     o.UseMySql(connectionString, serverVersion, my => my.EnableRetryOnFailure(maxRetryCount: 5)));
 builder.Services.AddFinanzasServices();
 
+// Adjuntos (tickets y facturas) en disco. En Docker, Attachments__Folder debe apuntar a un volumen.
+var attachmentsFolder = config["Attachments:Folder"] is { Length: > 0 } af ? af : "App_Data/adjuntos";
+builder.Services.AddSingleton(new Finanzas.Infrastructure.Services.AttachmentStorage(
+    Path.IsPathRooted(attachmentsFolder) ? attachmentsFolder : Path.Combine(builder.Environment.ContentRootPath, attachmentsFolder)));
+if (config.GetValue("Attachments:CleanupEnabled", true))
+    builder.Services.AddHostedService<AttachmentCleanupWorker>();
+
 // Generación periódica de movimientos recurrentes (desactivable, p. ej. en tests).
 if (config.GetValue("Recurring:WorkerEnabled", true))
     builder.Services.AddHostedService<RecurringTransactionWorker>();
@@ -50,6 +57,17 @@ builder.Services
         o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
     })
     .AddEntityFrameworkStores<FinanzasDbContext>();
+
+// Correos de Identity (confirmar email, restablecer contraseña). Sin SMTP configurado se guardan como .eml en una
+// carpeta (desarrollo). Ver Email/EmailOptions.cs y docs/DESPLIEGUE.md.
+builder.Services.Configure<Finanzas.Api.Email.EmailOptions>(config.GetSection(Finanzas.Api.Email.EmailOptions.Section));
+var emailOptions = config.GetSection(Finanzas.Api.Email.EmailOptions.Section).Get<Finanzas.Api.Email.EmailOptions>() ?? new();
+if (emailOptions.UsesSmtp) builder.Services.AddSingleton<Finanzas.Api.Email.IEmailTransport, Finanzas.Api.Email.SmtpEmailTransport>();
+else builder.Services.AddSingleton<Finanzas.Api.Email.IEmailTransport, Finanzas.Api.Email.PickupFolderEmailTransport>();
+builder.Services.AddTransient<IEmailSender<IdentityUser>, Finanzas.Api.Email.IdentityEmailSender>();
+var emailWarning = !emailOptions.UsesSmtp && !builder.Environment.IsDevelopment()
+    ? "Email:SmtpHost no está configurado: los correos (confirmar email, recuperar contraseña) se guardan en una carpeta y no llegan a nadie."
+    : null;
 
 builder.Services.ConfigureApplicationCookie(o =>
 {
@@ -99,6 +117,7 @@ builder.Services.AddSpanishProblemDetails(); // errores con títulos en español
 builder.Services.AddHealthChecks().AddDbContextCheck<FinanzasDbContext>("mysql", tags: ["ready"]);
 
 var app = builder.Build();
+if (emailWarning is not null) app.Logger.LogWarning("{Aviso}", emailWarning);
 
 // ---------- Migraciones ----------
 if (config.GetValue("Database:MigrateOnStartup", false))
@@ -115,7 +134,12 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseSecurityHeaders();
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    // La interfaz no lleva versión en los nombres de archivo (no hay empaquetador): con "no-cache" el navegador
+    // pregunta siempre al servidor (un 304 si no ha cambiado), así nunca ejecuta JS o CSS viejos tras desplegar.
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache",
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
@@ -139,7 +163,8 @@ api.MapDashboard()
    .MapImport()
    .MapReports()
    .MapPrivacy()
-   .MapActivity();
+   .MapActivity()
+   .MapAttachments();
 
 if (openApiEnabled)
     app.MapOpenApi(); // GET /openapi/v1.json

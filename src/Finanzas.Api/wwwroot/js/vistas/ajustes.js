@@ -7,14 +7,34 @@ import { mensajeIdentity, mostrarAcceso } from "./acceso.js";
 import * as actividad from "./actividad.js";
 import * as dosPasos from "./dosPasos.js";
 
-/** Al entrar se consultan el estado de la verificación en dos pasos y la actividad reciente. */
+/** Al entrar se consultan el email, la verificación en dos pasos y la actividad reciente. */
 export async function cargar() {
-  await Promise.all([dosPasos.cargar(), actividad.cargar()]);
+  await Promise.all([cargarEmail(), dosPasos.cargar(), actividad.cargar()]);
+}
+
+/** Email y si está confirmado (GET /api/auth/manage/info). Sin confirmar no se puede recuperar la contraseña. */
+async function cargarEmail() {
+  const r = await fetch("/api/auth/manage/info");
+  if (!r.ok) return;
+  const info = await r.json();
+  $("#emailAddress").textContent = info.email;
+  const estadoEmail = $("#emailStatus");
+  estadoEmail.textContent = info.isEmailConfirmed ? "Confirmado" : "Sin confirmar";
+  estadoEmail.className = `rounded-full px-2 py-0.5 text-xs font-semibold ${info.isEmailConfirmed ? "bg-mint-300/25 text-mint-500" : "bg-amber-50 text-amber-800"}`;
+  $("#emailResend").classList.toggle("hidden", info.isEmailConfirmed);
 }
 
 export function iniciar() {
   dosPasos.iniciar();
   actividad.iniciar();
+
+  $("#emailResend").addEventListener("click", protegido(async () => {
+    const r = await fetch("/api/auth/resendConfirmationEmail", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: $("#emailAddress").textContent }),
+    });
+    if (!r.ok) throw new ErrorApi(await mensajeIdentity(r), r.status);
+    avisar("Te hemos enviado un email de confirmación. Pulsa el enlace que contiene.");
+  }));
 
   // Identity expone el cambio de contraseña en POST /api/auth/manage/info con oldPassword y newPassword.
   $("#passwordForm").addEventListener("submit", protegido(async (e) => {

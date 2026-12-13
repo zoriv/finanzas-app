@@ -6,7 +6,7 @@
 // IMPORTANTE: las respuestas de /api/* NO se guardan nunca. Son datos financieros personales y no deben quedar en
 // el disco del dispositivo (ni mezclarse entre usuarios que compartan navegador).
 
-const CACHE = "zoriv-interfaz-v1";
+const CACHE = "zoriv-interfaz-v2";
 
 /** Archivos mínimos para que la interfaz arranque sin conexión. */
 const ESENCIALES = [
@@ -41,7 +41,9 @@ self.addEventListener("fetch", (evento) => {
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/health") || url.pathname.startsWith("/openapi")) return;
 
   evento.respondWith(
-    fetch(peticion)
+    // cache: "no-cache" → se revalida siempre con el servidor, aunque la caché HTTP del navegador crea que su copia
+    // sigue fresca. Sin esto, "primero la red" podía devolver JavaScript viejo durante un rato tras desplegar.
+    fetch(peticion, { cache: "no-cache" })
       .then((respuesta) => {
         if (respuesta.ok) {
           const copia = respuesta.clone();

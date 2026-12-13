@@ -84,12 +84,15 @@ public static class TransactionEndpoints
             return Results.NoContent();
         });
 
-        g.MapDelete("/{id:int}", async (int id, FinanzasDbContext db) =>
+        g.MapDelete("/{id:int}", async (int id, FinanzasDbContext db, AttachmentStorage storage) =>
         {
-            var t = await db.Transactions.FirstOrDefaultAsync(x => x.Id == id);
+            var t = await db.Transactions.Include(x => x.Attachments).FirstOrDefaultAsync(x => x.Id == id);
             if (t is null) return Results.NotFound();
-            db.Transactions.Remove(t);
+            var files = t.Attachments.Select(a => a.StoredName).ToList();
+            db.Transactions.Remove(t); // los registros de adjuntos se borran en cascada y quedan en el registro de actividad
             await db.SaveChangesAsync();
+            // Los archivos, solo cuando el borrado ya está confirmado en la base de datos.
+            foreach (var f in files) storage.Delete(f);
             return Results.NoContent();
         });
 
@@ -105,7 +108,7 @@ public static class TransactionEndpoints
 
     private static TransactionView ToView(Transaction t) => new(t.Id, t.Date, t.Type, t.Amount, t.Description,
         t.AccountId, t.Account!.Name, t.TargetAccountId, t.TargetAccount?.Name,
-        t.CategoryId, t.Category?.Name, t.Category?.Color, t.RecurringTransactionId);
+        t.CategoryId, t.Category?.Name, t.Category?.Color, t.RecurringTransactionId, t.Attachments.Count);
 
     /// <summary>Cursor "AAAAMMDD-id" del último movimiento de una página.</summary>
     public static string MakeCursor(DateOnly date, int id) => $"{date:yyyyMMdd}-{id}";
@@ -125,7 +128,7 @@ public static class TransactionEndpoints
         FinanzasDbContext db, DateOnly? from, DateOnly? to, int? accountId, int? categoryId, string? q)
     {
         var query = db.Transactions.AsNoTracking()
-            .Include(t => t.Account).Include(t => t.TargetAccount).Include(t => t.Category)
+            .Include(t => t.Account).Include(t => t.TargetAccount).Include(t => t.Category).Include(t => t.Attachments)
             .AsQueryable();
         if (from is not null) query = query.Where(t => t.Date >= from);
         if (to is not null) query = query.Where(t => t.Date <= to);

@@ -2,6 +2,31 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado [SemVer](https://semver.org/lang/es/).
 
+## [1.5.0] — 2026-12-13
+
+### Añadido
+- **Recuperar la contraseña por email**: enlace «¿Has olvidado tu contraseña?» en el acceso, correo con un enlace
+  `/#restablecer` y formulario para elegir la nueva. La respuesta es la misma exista o no la cuenta, para no revelar
+  qué emails están registrados.
+- **Confirmación del email**: correo al registrarse con enlace `/#confirmar`; estado «Confirmado / Sin confirmar» y
+  botón para reenviarlo en Ajustes. Solo los emails confirmados pueden recuperar la contraseña.
+- Correos en español con la marca Zoriv (HTML y texto). Envío por **SMTP** (`Email:*`) o, en desarrollo, como
+  archivos `.eml` en `App_Data/correos`. Los enlaces usan `Email:PublicUrl` (obligatoria en producción) y nunca la
+  cabecera Host, para evitar el envenenamiento del enlace de restablecer.
+- **Tickets y facturas adjuntos a los movimientos**: botón del clip en cada movimiento (con el número de adjuntos),
+  diálogo con miniaturas, subir haciendo clic o arrastrando, descargar y eliminar. JPG, PNG, WebP o PDF de hasta
+  5 MB y 10 por movimiento. Endpoints `/api/transactions/{id}/attachments` y `/api/attachments/{id}`.
+  - El formato se comprueba por el contenido del archivo, no por el nombre; se guarda con un nombre aleatorio y se
+    sirve con `Content-Security-Policy: sandbox`; los PDF se descargan siempre.
+  - Al borrar el movimiento se borran sus archivos, y una tarea cada 6 horas elimina los que quedan huérfanos al
+    borrar una cuenta o un usuario. Los adjuntos aparecen en el registro de actividad y en la exportación RGPD.
+  - Docker: volumen `adjuntos`. Migración `Adjuntos` (tabla `transaction_attachments`).
+
+### Corregido
+- La interfaz podía ejecutar JavaScript o CSS antiguos tras un despliegue: los archivos estáticos se sirven ahora con
+  `Cache-Control: no-cache` y el service worker revalida siempre (caché `zoriv-interfaz-v2`).
+- Los avisos (toast) se ven también encima de los diálogos modales.
+
 ## [1.4.0] — 2026-12-12
 
 ### Añadido

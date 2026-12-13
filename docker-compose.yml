@@ -34,8 +34,18 @@ services:
       Database__ServerVersion: "11.4.0-mariadb"
       Database__MigrateOnStartup: "true"
       ReverseProxy__TrustAllProxies: "true"
+      # Tickets y facturas adjuntos: en un volumen para que sobrevivan a las actualizaciones del contenedor.
+      Attachments__Folder: /home/app/adjuntos
+      # Correo (confirmar email y recuperar contraseña). Sin SMTP_HOST no se envía nada: ver docs/DESPLIEGUE.md.
+      Email__PublicUrl: ${PUBLIC_URL:?Define PUBLIC_URL en el archivo .env (p. ej. https://zoriv.tudominio.com)}
+      Email__From: ${EMAIL_FROM:-Zoriv <no-responder@localhost>}
+      Email__SmtpHost: ${SMTP_HOST:-}
+      Email__SmtpPort: ${SMTP_PORT:-587}
+      Email__SmtpUser: ${SMTP_USER:-}
+      Email__SmtpPassword: ${SMTP_PASSWORD:-}
     volumes:
       - dp-keys:/home/app/keys
+      - adjuntos:/home/app/adjuntos
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:8080"
 
@@ -86,3 +96,4 @@ services:
 volumes:
   db-data:
   dp-keys:
+  adjuntos:

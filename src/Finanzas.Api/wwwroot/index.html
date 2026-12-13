@@ -54,7 +54,38 @@
           </div>
           <p id="authError" class="hidden rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert"></p>
           <button id="authSubmit" class="btn-primary w-full">Entrar</button>
+          <p class="text-center text-sm"><button type="button" id="forgotLink" class="cursor-pointer font-semibold text-brand-600 hover:underline">¿Has olvidado tu contraseña?</button></p>
         </form>
+
+        <!-- Recuperar la contraseña (js/vistas/recuperar.js) -->
+        <form id="forgotForm" class="hidden space-y-4">
+          <h2 class="card-title">Recuperar la contraseña</h2>
+          <p class="text-sm text-slate-500">Escribe el email de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva.</p>
+          <div>
+            <label for="forgotEmail" class="label">Email</label>
+            <input id="forgotEmail" name="email" type="email" autocomplete="email" required class="field mt-1 w-full">
+          </div>
+          <button class="btn-primary w-full">Enviar enlace</button>
+          <p class="text-center text-sm"><button type="button" data-back-login class="cursor-pointer font-semibold text-brand-600 hover:underline">Volver a iniciar sesión</button></p>
+        </form>
+
+        <form id="resetForm" class="hidden space-y-4">
+          <h2 class="card-title">Elige una contraseña nueva</h2>
+          <div>
+            <label for="resetEmail" class="label">Email de tu cuenta</label>
+            <input id="resetEmail" name="email" type="email" autocomplete="email" required class="field mt-1 w-full">
+          </div>
+          <div>
+            <label for="resetPassword" class="label">Contraseña nueva</label>
+            <input id="resetPassword" name="newPassword" type="password" autocomplete="new-password" required minlength="8" class="field mt-1 w-full">
+            <p class="mt-1.5 text-xs text-slate-400">Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.</p>
+          </div>
+          <button class="btn-primary w-full">Guardar contraseña</button>
+          <p class="text-center text-sm"><button type="button" data-back-login class="cursor-pointer font-semibold text-brand-600 hover:underline">Volver a iniciar sesión</button></p>
+        </form>
+
+        <!-- Mensajes de los formularios de recuperación (éxito en verde, error en rojo) -->
+        <p id="authInfo" class="mt-4 hidden rounded-xl px-3 py-2 text-sm" role="status"></p>
       </div>
     </div>
   </div>
@@ -496,6 +527,12 @@
         </div>
         <div class="card">
           <h2 class="card-title">Tus datos</h2>
+          <!-- Estado del email: sin confirmar no se puede recuperar la contraseña (js/vistas/ajustes.js) -->
+          <div class="mb-4 flex flex-wrap items-center gap-2 text-sm">
+            <span class="text-slate-500">Email:</span> <b id="emailAddress" class="text-slate-800"></b>
+            <span id="emailStatus" class="rounded-full px-2 py-0.5 text-xs font-semibold"></span>
+            <button id="emailResend" class="ml-auto hidden cursor-pointer text-sm font-semibold text-brand-600 hover:underline">Enviar email de confirmación</button>
+          </div>
           <p class="mt-2 text-sm text-slate-500">Descarga una copia completa de tus cuentas, movimientos, presupuestos, metas, series y reglas en formato JSON.</p>
           <a href="/api/privacy/export" class="btn-soft mt-4 w-full" download><svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Exportar mis datos</a>
           <hr class="my-6 border-slate-100">
@@ -526,7 +563,24 @@
   </main>
   </div>
 
-  <div id="toast" role="status" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-medium text-white opacity-0 shadow-2xl transition"></div>
+  <!-- Tickets y facturas de un movimiento (js/vistas/adjuntos.js) -->
+  <dialog id="attachDialog" aria-labelledby="attachTitle" class="m-auto w-[min(32rem,calc(100%-2rem))] rounded-xl bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-900/50">
+    <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+      <h2 id="attachTitle" class="card-title !m-0">Tickets y facturas</h2>
+      <button type="button" id="attachClose" class="icon-btn" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="px-6 py-4">
+      <div id="attachList" class="max-h-80 divide-y divide-slate-100 overflow-y-auto"></div>
+      <label id="attachDrop" class="mt-4 flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-slate-200 px-4 py-5 text-center text-sm text-slate-500 transition hover:border-brand-300">
+        <span class="font-semibold text-brand-600">Añadir ticket o factura</span>
+        <span class="text-xs">Haz clic o arrastra aquí. Foto (JPG, PNG, WebP) o PDF, hasta 5 MB.</span>
+        <input id="attachInput" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple class="sr-only">
+      </label>
+    </div>
+  </dialog>
+
+  <!-- popover: así el aviso sale también por encima de los diálogos modales (js/nucleo/notificaciones.js) -->
+  <div id="toast" role="status" popover="manual" class="pointer-events-none fixed inset-auto bottom-6 left-1/2 m-0 -translate-x-1/2 overflow-visible rounded-xl border-0 bg-slate-900 px-5 py-3 text-sm font-medium text-white opacity-0 shadow-2xl transition"></div>
   <!-- Punto de entrada de la interfaz (módulos ES, sin empaquetador). Ver js/main.js -->
   <script type="module" src="js/main.js"></script>
 </body>

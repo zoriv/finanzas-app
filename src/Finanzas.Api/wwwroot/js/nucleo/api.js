@@ -22,16 +22,18 @@ export class ErrorApi extends Error {
 /**
  * Llama a `/api{ruta}` y devuelve el JSON de la respuesta (o null si es 204 No Content).
  * @param {string} ruta     Ruta relativa a /api, p. ej. "/accounts".
- * @param {object} [opciones] Opciones de fetch; `body` puede ser un objeto y se serializa a JSON.
+ * @param {object} [opciones] Opciones de fetch; `body` puede ser un objeto (se serializa a JSON) o un FormData
+ *   (archivos: se envía tal cual y el navegador pone el Content-Type multipart).
  * @throws {ErrorApi} Con un mensaje en español listo para mostrar al usuario.
  */
 export async function api(ruta, opciones = {}) {
   let respuesta;
   try {
+    const formulario = opciones.body instanceof FormData;
     respuesta = await fetch(`/api${ruta}`, {
       ...opciones,
-      headers: { "Content-Type": "application/json", ...(opciones.headers ?? {}) },
-      body: opciones.body !== undefined ? JSON.stringify(opciones.body) : undefined,
+      headers: formulario ? opciones.headers : { "Content-Type": "application/json", ...(opciones.headers ?? {}) },
+      body: formulario ? opciones.body : opciones.body !== undefined ? JSON.stringify(opciones.body) : undefined,
     });
   } catch {
     // fetch solo lanza excepción si no llega a haber respuesta (sin red, servidor caído). Su mensaje está en inglés.

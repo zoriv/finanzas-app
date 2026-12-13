@@ -8,6 +8,7 @@ import { dinero, nombreMes } from "../nucleo/formato.js";
 import { graficoAcumulado } from "../componentes/graficos.js";
 import { listaMovimientos, marcarSegmento } from "../componentes/listas.js";
 import * as importar from "./importar.js";
+import * as adjuntos from "./adjuntos.js";
 
 /** Movimientos mostrados (todas las páginas cargadas), para rellenar el formulario al pulsar "editar" sin otra petición. */
 let cache = [];
@@ -190,7 +191,10 @@ export function iniciar() {
       await cargar();
     }
     if (editarBtn) editar(+editarBtn.dataset.editTx);
+    const adjuntosBtn = e.target.closest("[data-attach-tx]");
+    if (adjuntosBtn) await adjuntos.abrir(+adjuntosBtn.dataset.attachTx, cargar);
   }));
+  adjuntos.iniciar();
 
   fijarTipo("Gasto");
   importar.iniciar(cargar);

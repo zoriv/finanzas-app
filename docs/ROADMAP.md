@@ -28,7 +28,7 @@ Leyenda: ✅ hecho · 🔜 siguiente · ⬜ pendiente
 
 | # | Tarea | Notas |
 |---|---|---|
-| 2.1 | ⬜ Confirmación de email y recuperación de contraseña | Requiere un proveedor SMTP (SendGrid, Mailgun, SES…). Identity ya trae los endpoints. |
+| 2.1 | ✅ Confirmación de email y recuperación de contraseña | v1.5. SMTP configurable (`Email:*`); en desarrollo los correos se guardan como `.eml` en `App_Data/correos`. |
 | 2.2 | ✅ Autenticación en dos pasos (TOTP) | En Ajustes, con códigos de recuperación (v1.3). |
 | 2.3 | ✅ Copias de seguridad automáticas de MySQL | Servicio `backup` de Docker Compose y `tools/copia-seguridad.ps1` (v1.4). Falta sacarlas del servidor. |
 | 2.4 | ⬜ Monitorización y alertas | OpenTelemetry → Grafana / Application Insights; alertas de errores 5xx y latencia. |
@@ -45,7 +45,7 @@ Leyenda: ✅ hecho · 🔜 siguiente · ⬜ pendiente
 | 3.2 | ✅ Movimientos recurrentes (alquiler, nómina, suscripciones) generados automáticamente |
 | 3.3 | ✅ Reglas de categorización automática por descripción |
 | 3.4 | ⬜ Varias monedas con tipos de cambio diarios |
-| 3.5 | ⬜ Adjuntar tickets y facturas a los movimientos (almacenamiento S3 / Azure Blob) |
+| 3.5 | ✅ Adjuntar tickets y facturas a los movimientos (v1.5: en disco o volumen Docker; S3 / Azure Blob, más adelante) |
 | 3.6 | ✅ Informe anual con exportación CSV (PDF pendiente) |
 | 3.7 | ✅ Modo oscuro e interfaz instalable (PWA) |
 

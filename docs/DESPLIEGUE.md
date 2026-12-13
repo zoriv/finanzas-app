@@ -83,6 +83,30 @@ En ambos casos la contraseña de MySQL se pasa por la variable `MYSQL_PWD`, nunc
 > ⚠️ Una copia en el mismo servidor no protege de que se pierda el servidor. Sincroniza `backups/` con otro sitio
 > (rclone a S3 / Backblaze / Google Drive, o un `rsync` a otro equipo) y **prueba a restaurar** de vez en cuando.
 
+## Correo (confirmar email y recuperar contraseña)
+
+| Variable | Para qué |
+|---|---|
+| `Email__PublicUrl` | Dirección pública con HTTPS (`https://zoriv.tudominio.com`). **Obligatoria**: sin ella no se envía ningún correo. |
+| `Email__From` | Remitente, p. ej. `Zoriv <no-responder@tudominio.com>`. |
+| `Email__SmtpHost`, `Email__SmtpPort` | Servidor SMTP (normalmente puerto 587 con STARTTLS). |
+| `Email__SmtpUser`, `Email__SmtpPassword` | Credenciales SMTP. Solo en variables de entorno o en `.env`, nunca en `appsettings.json`. |
+
+Con Docker Compose basta con rellenar `PUBLIC_URL` y `SMTP_*` en `.env`. Vale cualquier SMTP (el de tu proveedor de
+correo, SendGrid, Mailgun, Amazon SES, Brevo…). Configura SPF y DKIM del dominio remitente, o los correos acabarán en
+spam.
+
+Sin `SmtpHost`, los correos se guardan como archivos `.eml` en `App_Data/correos` (modo Carpeta) y no llegan a nadie;
+al arrancar en producción así se avisa en el log. En desarrollo es lo normal: abre el `.eml` con Outlook o
+Thunderbird para ver el correo y pulsar su enlace.
+
+## Adjuntos (tickets y facturas)
+
+Se guardan en disco, en `Attachments__Folder` (por defecto `App_Data/adjuntos`; en Docker, el volumen `adjuntos`
+montado en `/home/app/adjuntos`). La base de datos solo tiene los datos de cada archivo, así que **las copias de
+seguridad de la base de datos no incluyen los archivos**: copia también esa carpeta o volumen
+(`docker run --rm -v finanzas-app_adjuntos:/a -v "$PWD/backups":/b alpine tar czf /b/adjuntos.tgz -C /a .`).
+
 ## Comprobaciones tras desplegar
 
 ```bash
