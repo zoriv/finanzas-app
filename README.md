@@ -1,5 +1,3 @@
-<p align="center"><img src="src/Finanzas.Api/wwwroot/img/zoriv-logo.svg" alt="Zoriv" width="320"></p>
-
 # Zoriv
 
 [![CI](https://github.com/zoriv/finanzas-app/actions/workflows/ci.yml/badge.svg)](https://github.com/zoriv/finanzas-app/actions/workflows/ci.yml)
