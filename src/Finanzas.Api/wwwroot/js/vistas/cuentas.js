@@ -14,20 +14,35 @@ export async function cargar() {
     : `<div class="card sm:col-span-2 lg:col-span-3">${vacio("Aún no hay cuentas.")}</div>`;
 }
 
+/** Color de fondo de la tarjeta según el tipo de cuenta (tonos de la paleta azul corporativo). */
+const COLOR_TARJETA = { Corriente: "#083174", Ahorro: "#0e5a6b", Efectivo: "#2556a8", TarjetaCredito: "#1b2330", Inversion: "#051d47" };
+
+/** Cada cuenta se pinta como una tarjeta bancaria: nombre, tipo, saldo e icono. */
 const tarjeta = (a) => `
-  <div class="card ${a.archived ? "opacity-60" : ""}">
-    <div class="flex items-start justify-between">
-      <div class="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-600">${icono(ICONO_CUENTA[a.type], "size-6")}</div>
-      <div class="flex">
-        <button class="icon-btn" data-arch-acc="${a.id}" title="${a.archived ? "Reactivar" : "Archivar"}">${icono(a.archived ? "restaurar" : "archivar", "size-4")}</button>
-        <button class="icon-btn hover:!text-rose-600" data-del-acc="${a.id}" title="Eliminar">${icono("cerrar", "size-4")}</button>
+  <div class="bank-account ${a.archived ? "opacity-60" : ""}" style="background:${COLOR_TARJETA[a.type] ?? "#083174"}">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <div class="truncate text-lg font-bold">${esc(a.name)}</div>
+        <div class="text-xs text-white/70">${ETIQUETAS.tipoCuenta[a.type]}${a.archived ? " · Archivada" : ""}</div>
+      </div>
+      <div class="flex shrink-0">
+        <button class="bank-account-btn" data-arch-acc="${a.id}" title="${a.archived ? "Reactivar" : "Archivar"}" aria-label="${a.archived ? "Reactivar" : "Archivar"} ${esc(a.name)}">${icono(a.archived ? "restaurar" : "archivar", "size-4")}</button>
+        <button class="bank-account-btn" data-del-acc="${a.id}" title="Eliminar" aria-label="Eliminar ${esc(a.name)}">${icono("cerrar", "size-4")}</button>
       </div>
     </div>
-    <div class="mt-4 font-semibold text-slate-800">${esc(a.name)}</div>
-    <div class="text-xs text-slate-400">${ETIQUETAS.tipoCuenta[a.type]}${a.archived ? " · Archivada" : ""}</div>
-    <div class="num mt-4 text-3xl font-extrabold ${a.balance < 0 ? "text-rose-500" : "text-slate-900"}">${dinero(a.balance, a.currency)}</div>
-    <div class="num mt-1 text-xs text-slate-400">Saldo inicial ${dinero(a.initialBalance, a.currency)}</div>
-    <div class="mt-1 text-xs text-slate-400">${a.lastUsed ? `Último uso: ${fecha(a.lastUsed)}` : "Sin movimientos todavía"}</div>
+    <!-- Decorativo: Zoriv no guarda números de cuenta ni de tarjeta, así que no se muestra ninguno. -->
+    <div class="mt-5 text-sm tracking-[0.3em] text-white/60" aria-hidden="true">•••• •••• ••••</div>
+    <div class="mt-4 flex items-end justify-between gap-2">
+      <div>
+        <div class="text-xs text-white/70">Saldo disponible</div>
+        <div class="num text-3xl font-extrabold ${a.balance < 0 ? "text-rose-300" : ""}">${dinero(a.balance, a.currency)}</div>
+      </div>
+      <div class="text-white/80">${icono(ICONO_CUENTA[a.type], "size-7")}</div>
+    </div>
+    <div class="mt-3 flex justify-between border-t border-white/15 pt-2 text-xs text-white/70">
+      <span class="num">Saldo inicial ${dinero(a.initialBalance, a.currency)}</span>
+      <span>${a.lastUsed ? `Último uso: ${fecha(a.lastUsed)}` : "Sin movimientos"}</span>
+    </div>
   </div>`;
 
 export function iniciar() {

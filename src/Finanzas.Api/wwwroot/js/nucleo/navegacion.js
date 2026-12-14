@@ -24,6 +24,8 @@ export function mostrar(vista) {
     b.classList.toggle("active", activa);
     b.setAttribute("aria-selected", String(activa));
   });
+  // La barra inferior del móvil marca la misma vista (si la vista no está en la barra, ninguna queda marcada).
+  $$("#bottomNav [data-goto]").forEach((b) => b.classList.toggle("active", b.dataset.goto === vista));
   $$(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${vista}`));
   // Se recuerda en la URL (#movimientos…) para que recargar la página no devuelva siempre al resumen.
   history.replaceState(null, "", `#${vista}`);

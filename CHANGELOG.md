@@ -14,6 +14,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Accesos rápidos en el panel (Movimientos, Cuentas, Presupuestos, Metas, Informes y Ajustes) con iconos de línea
   dentro de un círculo.
 - Botón flotante «+» para ir a añadir un movimiento.
+- **Cuentas como tarjetas bancarias**: cada cuenta se muestra en una tarjeta de color según su tipo, con el saldo
+  disponible en grande, el saldo inicial y el último uso.
+- Los movimientos llevan su icono de línea dentro de un círculo con el color de la categoría.
+- **Barra de navegación inferior en el móvil** (Inicio, Movimientos, Cuentas, Informes y Ajustes). En el móvil las
+  pestañas de arriba se deslizan en una sola fila y los botones de cada movimiento bajan a una segunda línea.
 
 ## [1.5.0] — 2026-12-13
 

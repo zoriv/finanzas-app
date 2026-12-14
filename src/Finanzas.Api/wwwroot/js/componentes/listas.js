@@ -37,24 +37,24 @@ export function listaMovimientos(movimientos, conAcciones) {
 function filaMovimiento(t, conAcciones) {
   const esTransferencia = t.type === "Transferencia";
   const color = t.type === "Ingreso" ? "text-mint-500" : t.type === "Gasto" ? "text-slate-900" : "text-brand-600";
-  // El color de la categoría con un 13 % de opacidad (sufijo hexadecimal "22") como fondo del icono.
-  const fondo = esTransferencia ? "#eef3ff" : `${t.categoryColor ?? "#e2e8f0"}22`;
-  const tinta = esTransferencia ? "#1349d8" : t.categoryColor ?? "#64748b";
+  // Icono de línea dentro de un círculo con el borde del color de la categoría (estilo app bancaria).
+  const tinta = esTransferencia ? "#0b3d91" : t.categoryColor ?? "#64748b";
   const simbolo = icono(esTransferencia ? "transferencia" : t.type === "Ingreso" ? "ingreso" : "gasto", "size-4");
   const detalle = [
     esTransferencia ? "Transferencia" : esc(t.categoryName ?? "Sin categoría"),
     esc(t.accountName) + (t.targetAccountName ? ` → ${esc(t.targetAccountName)}` : ""),
   ].join(" · ");
 
-  return `<div class="flex items-center gap-4 py-3">
-    <div class="grid size-10 shrink-0 place-items-center rounded-2xl text-base font-bold" style="background:${esc(fondo)};color:${esc(tinta)}">${simbolo}</div>
+  // En el móvil los botones bajan a una segunda línea para que la descripción y el importe tengan todo el ancho.
+  return `<div class="flex flex-wrap items-center gap-x-4 py-3 sm:flex-nowrap">
+    <div class="circle grid size-10 shrink-0 place-items-center rounded-full border-2 bg-white text-base font-bold" style="border-color:${esc(tinta)};color:${esc(tinta)}">${simbolo}</div>
     <div class="min-w-0 flex-1">
       <div class="flex items-center gap-1.5 truncate font-semibold text-slate-800">${esc(t.description) || "<span class='text-slate-400'>Sin descripción</span>"}
         ${t.recurringTransactionId ? `<span class="inline-flex items-center rounded-full bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-600" title="Generado por una serie recurrente">${icono("repetir", "size-3")}</span>` : ""}</div>
       <div class="truncate text-xs text-slate-400">${fecha(t.date)} · ${detalle}</div>
     </div>
     <div class="num shrink-0 font-bold ${color}">${importeConSigno(t.type, t.amount)}</div>
-    ${conAcciones ? `<div class="flex shrink-0">
+    ${conAcciones ? `<div class="flex shrink-0 basis-full justify-end sm:basis-auto">
       <button class="icon-btn ${t.attachmentCount ? "!text-brand-600" : ""}" data-attach-tx="${t.id}" title="Tickets y facturas"
         aria-label="Tickets y facturas (${t.attachmentCount})">${icono("adjunto", "size-4")}${t.attachmentCount ? `<span class="ml-0.5 text-xs font-semibold">${t.attachmentCount}</span>` : ""}</button>
       <button class="icon-btn" data-edit-tx="${t.id}" title="Editar" aria-label="Editar movimiento">${icono("editar", "size-4")}</button>
